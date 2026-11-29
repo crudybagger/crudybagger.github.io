@@ -215,6 +215,9 @@ a:focus-visible {
   filter: blur(48px);
   opacity: 0.5;
   animation: aura-spin 18s linear infinite;
+  /* decorative glow: never intercept pointer events, even when the tilting
+     card dips behind its z=0 plane inside the scene's 3D rendering context */
+  pointer-events: none;
 }
 
 @keyframes aura-spin { to { transform: rotate(360deg); } }
@@ -236,6 +239,20 @@ a:focus-visible {
 }
 
 .holo-card.tracking { transition: none; }
+
+/* Decorative card face (foil + blended overlays). It is pushed BACK 30px
+   (translateZ(-30px)) rather than popping the content forward, because
+   Firefox hit-testing collapses the hit region of a 3D-transformed element
+   onto its preserve-3d ancestor when mix-blend-mode overlays share the
+   subtree. Keeping the interactive __inner layer un-transformed keeps every
+   link clickable in Firefox while preserving the same 30px depth parallax. */
+.holo-card__face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transform: translateZ(-30px);
+}
 
 .holo-card__foil,
 .holo-card__shine,
@@ -307,7 +324,7 @@ a:focus-visible {
   flex-direction: column;
   padding: 1.3rem;
   border-radius: inherit;
-  transform: translateZ(30px);
+  /* deliberately NO 3D transform here — see .holo-card__face comment (Firefox) */
 }
 
 .holo-card__head { display: flex; align-items: center; gap: 1rem; }

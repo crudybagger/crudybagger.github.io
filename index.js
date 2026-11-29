@@ -140,19 +140,69 @@ const GALLERY_WALL_X = 430;
     const z = GALLERY_START - Math.floor(index / 2) * PAIR_SPACING - side * (PAIR_SPACING / 2);
 
     const card = document.createElement("article");
-    card.className = "wcard wcard--proj wcard--painting";
     const tags = project.tags.map((tag) => `<span class="chip">${tag}</span>`).join("");
-    card.innerHTML = `
+    const num = String(index + 1).padStart(2, "0");
+
+    /* Projects with a live link hang as mini browser windows running the
+       real site; the others stay framed paintings. */
+    if (project.demo) {
+      let urlLabel = project.demo;
+      try {
+        const demo = new URL(project.demo);
+        urlLabel = (demo.hostname.replace(/^www\./, "") + demo.pathname).replace(/\/+$/, "");
+      } catch (error) { /* keep the raw string if the URL is malformed */ }
+      card.className = "wcard wcard--proj wcard--browser";
+      card.innerHTML = `
       <div class="wcard__proj-head">
         <h3>${project.name}</h3>
-        <span class="wcard__proj-num">${String(index + 1).padStart(2, "0")}</span>
+        <span class="wcard__proj-num">${num}</span>
+      </div>
+      <div class="browser">
+        <div class="browser__bar">
+          <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="browser__url" title="${project.demo}">${urlLabel}</span>
+          <a class="browser__open" href="${project.demo}" target="_blank" rel="noopener" aria-label="Open ${project.name} in a new tab">↗</a>
+        </div>
+        <div class="browser__viewport">
+          <div class="browser__loading" aria-hidden="true"><span class="browser__spinner"></span><span>Loading live site…</span></div>
+          <iframe class="browser__frame" data-src="${project.demo}" title="${project.name} — live demo"></iframe>
+          <div class="browser__fallback" hidden>
+            <p>The live preview couldn’t load here.</p>
+            <a href="${project.demo}" target="_blank" rel="noopener">Open the live site&nbsp;↗</a>
+          </div>
+          <span class="browser__hint" aria-hidden="true">Open live&nbsp;↗</span>
+        </div>
       </div>
       <p class="wcard__desc">${project.description}</p>
       <div class="chips">${tags}</div>
       <div class="wcard__actions">
         <a href="${project.repo}" target="_blank" rel="noopener">GitHub</a>
-        ${project.demo ? `<a class="wcard__actions--live" href="${project.demo}" target="_blank" rel="noopener">Live ↗</a>` : ""}
+        <a class="wcard__actions--live" href="${project.demo}" target="_blank" rel="noopener">Live ↗</a>
       </div>`;
+
+      /* In focus mode the window itself opens the live site in a new tab;
+         unfocused clicks bubble up and just swing the camera in. */
+      const viewport = card.querySelector(".browser__viewport");
+      if (viewport) {
+        viewport.addEventListener("click", (event) => {
+          if (!card.classList.contains("is-live")) return;
+          event.stopPropagation(); /* the card handler must not re-focus */
+          window.open(project.demo, "_blank", "noopener");
+        });
+      }
+    } else {
+      card.className = "wcard wcard--proj wcard--painting";
+      card.innerHTML = `
+      <div class="wcard__proj-head">
+        <h3>${project.name}</h3>
+        <span class="wcard__proj-num">${num}</span>
+      </div>
+      <p class="wcard__desc">${project.description}</p>
+      <div class="chips">${tags}</div>
+      <div class="wcard__actions">
+        <a href="${project.repo}" target="_blank" rel="noopener">GitHub</a>
+      </div>`;
+    }
 
     /* 3D placement: flush on the corridor walls, normals facing into the hallway */
     card.dataset.wx = String(side ? GALLERY_WALL_X : -GALLERY_WALL_X);
@@ -185,6 +235,61 @@ const GALLERY_WALL_X = 430;
   }
 })();
 
+/* ---------------- live browser windows ----------------
+   The iframes stay src-less until the visitor is close to them: in 3D wall
+   mode the depth-fog loop assigns src by camera distance, in the flat
+   fallback an IntersectionObserver does it as cards scroll into view. */
+
+function activateBrowserFrame(card) {
+  if (card.dataset.liveLoaded) return;
+  card.dataset.liveLoaded = "1";
+
+  const frame = card.querySelector(".browser__frame");
+  if (!frame) return;
+  const loading = card.querySelector(".browser__loading");
+  const fallback = card.querySelector(".browser__fallback");
+
+  /* Cross-origin sites can’t be probed for “blocked by X-Frame-Options”, so
+     treat “no load event within 12s” as unavailable and offer the
+     open-in-a-new-tab fallback instead of a blank window. */
+  let settled = false;
+  const showFallback = () => {
+    if (settled) return;
+    settled = true;
+    frame.remove();
+    if (loading) loading.remove();
+    if (fallback) fallback.hidden = false;
+  };
+  const timer = window.setTimeout(showFallback, 12000);
+
+  frame.addEventListener("load", () => {
+    settled = true;
+    window.clearTimeout(timer);
+    if (loading) loading.classList.add("is-done");
+  });
+  frame.addEventListener("error", showFallback);
+
+  frame.src = frame.dataset.src;
+}
+
+function initFlatBrowserFrames() {
+  const cards = [...document.querySelectorAll(".wcard--browser")];
+  if (!cards.length) return;
+  if (!("IntersectionObserver" in window)) {
+    cards.forEach(activateBrowserFrame);
+    return;
+  }
+  const observer = new IntersectionObserver((batch) => {
+    for (const item of batch) {
+      if (item.isIntersecting) {
+        activateBrowserFrame(item.target);
+        observer.unobserve(item.target);
+      }
+    }
+  }, { rootMargin: "900px 0px" });
+  cards.forEach((card) => observer.observe(card));
+}
+
 /* ---------------- 3D resume wall ----------------
    Cards are real DOM elements placed in a three.js CSS3D scene, so every
    link stays clickable. Scrolling dollies the camera backwards through the
@@ -193,7 +298,10 @@ const GALLERY_WALL_X = 430;
 (async function initWall() {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const smallScreen = window.matchMedia("(max-width: 719px)").matches;
-  if (reducedMotion || smallScreen) return; /* flat fallback */
+  if (reducedMotion || smallScreen) {
+    initFlatBrowserFrames(); /* flat fallback */
+    return;
+  }
 
   let THREE;
   let CSS3DRenderer;
@@ -203,6 +311,7 @@ const GALLERY_WALL_X = 430;
     ({ CSS3DRenderer, CSS3DObject } = await import("three/addons/renderers/CSS3DRenderer.js"));
   } catch (error) {
     console.warn("3D wall disabled (three.js unavailable), using flat layout.", error);
+    initFlatBrowserFrames();
     return;
   }
 
@@ -390,12 +499,14 @@ const GALLERY_WALL_X = 430;
       ry: leftWall ? Math.PI / 2 : -Math.PI / 2
     };
     document.body.classList.add("wall-focused");
+    entry.element.classList.add("is-live"); /* marks the window as click-to-open */
     document.documentElement.style.overflow = "hidden"; /* freeze the scroll dolly */
   }
 
   function closeFocus() {
     if (!focus) return;
     const z = focus.z;
+    focus.entry.element.classList.remove("is-live");
     focus = null;
     document.body.classList.remove("wall-focused");
     document.documentElement.style.overflow = "";
@@ -409,6 +520,15 @@ const GALLERY_WALL_X = 430;
 
   entries.forEach((entry) => {
     entry.element.addEventListener("click", (event) => {
+      /* An unfocused browser window swallows the whole card — its links
+         included — and swings the camera in first; the buttons only work
+         once the card is in focus. */
+      if (entry.element.classList.contains("wcard--browser") &&
+          !entry.element.classList.contains("is-live")) {
+        event.preventDefault(); /* keep clicks off the GitHub/Live buttons */
+        enterFocus(entry);
+        return;
+      }
       if (event.target.closest("a")) return; /* links keep their normal behaviour */
       if (entry.element.classList.contains("wcard--proj")) enterFocus(entry);
       else focusEntry(entry);
@@ -428,22 +548,40 @@ const GALLERY_WALL_X = 430;
   window.addEventListener("keydown", clearFocus);
 
   /* Depth fog: fade cards in from the distance and out as they pass the camera.
-     While a painting is in focus it stays lit and everything else recedes. */
+     While a painting is in focus it stays lit and everything else recedes.
+     Values are quantised and cached so the iframe-bearing browser windows are
+     not restyled on every single frame. */
   function applyFog() {
     for (const { object, element } of entries) {
+      const distance = camera.position.z - object.position.z; /* positive = ahead */
+
+      /* live-site frames spin up shortly before their window slides into view */
+      if (!element.dataset.liveLoaded &&
+          distance < 2500 && distance > -600 &&
+          element.classList.contains("wcard--browser")) {
+        activateBrowserFrame(element);
+      }
+
+      let opacity = 1;
+      let brightness = 1;
       if (focus) {
         const isFocused = focus.entry.object === object;
-        element.style.opacity = isFocused ? "1" : "0.14";
-        element.style.filter = isFocused ? "none" : "brightness(0.5)";
-        continue;
+        opacity = isFocused ? 1 : 0.14;
+        brightness = isFocused ? 1 : 0.5;
+      } else {
+        if (distance < 320) opacity = Math.max(distance / 320, 0);
+        if (distance > 2500) opacity = Math.max(0, 1 - (distance - 2500) / 1700);
+        brightness = 0.62 + 0.38 * Math.min(distance / 2400, 1);
       }
-      const distance = camera.position.z - object.position.z; /* positive = ahead */
-      let opacity = 1;
-      if (distance < 320) opacity = Math.max(distance / 320, 0);
-      if (distance > 2500) opacity = Math.max(0, 1 - (distance - 2500) / 1700);
-      const brightness = 0.62 + 0.38 * Math.min(distance / 2400, 1);
-      element.style.opacity = opacity.toFixed(3);
-      element.style.filter = `brightness(${brightness.toFixed(3)})`;
+
+      const qOpacity = Math.round(opacity * 32) / 32;
+      const qBrightness = Math.round(brightness * 32) / 32;
+      const fogKey = qOpacity + ":" + qBrightness;
+      if (element.__fogKey !== fogKey) {
+        element.__fogKey = fogKey;
+        element.style.opacity = String(qOpacity);
+        element.style.filter = qBrightness >= 1 ? "none" : `brightness(${qBrightness})`;
+      }
     }
   }
 

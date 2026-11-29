@@ -121,20 +121,26 @@ const projects = [
   setPointer(62, 36);
 })();
 
+/* Corridor half-width: the walls the project paintings hang on */
+const GALLERY_WALL_X = 430;
+
 /* ---------------- project cards into the wall ---------------- */
 
 (function renderProjects() {
   const host = document.getElementById("projects-wall");
   if (!host) return;
 
-  const columns = [-350, 0, 350];
+  /* Gallery hallway: paintings hang on the left/right walls in a zig-zag,
+     offset by half a spacing, so each scroll step frames exactly one. */
+  const GALLERY_START = -3750;
+  const PAIR_SPACING = 560;
 
   projects.forEach((project, index) => {
-    const col = index % 3;
-    const row = Math.floor(index / 3);
+    const side = index % 2; /* 0 = left wall, 1 = right wall */
+    const z = GALLERY_START - Math.floor(index / 2) * PAIR_SPACING - side * (PAIR_SPACING / 2);
 
     const card = document.createElement("article");
-    card.className = "wcard wcard--proj";
+    card.className = "wcard wcard--proj wcard--painting";
     const tags = project.tags.map((tag) => `<span class="chip">${tag}</span>`).join("");
     card.innerHTML = `
       <div class="wcard__proj-head">
@@ -148,14 +154,35 @@ const projects = [
         ${project.demo ? `<a class="wcard__actions--live" href="${project.demo}" target="_blank" rel="noopener">Live ↗</a>` : ""}
       </div>`;
 
-    /* 3D placement: 3-wide grid receding into the screen */
-    card.dataset.wx = String(columns[col]);
-    card.dataset.wy = row % 2 === 0 ? "-30" : "30";
-    card.dataset.wz = String(-3230 - row * 640);
-    card.dataset.wry = col === 0 ? "9" : col === 2 ? "-9" : "0";
+    /* 3D placement: flush on the corridor walls, normals facing into the hallway */
+    card.dataset.wx = String(side ? GALLERY_WALL_X : -GALLERY_WALL_X);
+    card.dataset.wy = "0";
+    card.dataset.wz = String(z);
+    card.dataset.wry = side ? "-90" : "90";
 
     host.appendChild(card);
   });
+
+  /* Re-stage the neighbours around the gallery (initWall reads these data-wz
+     values only after this IIFE has run): the Cloud & DevOps panel becomes
+     the closing wall piece of the zig-zag, and the contact card moves beyond
+     it so the camera's final stop stays in front of it. */
+  const panelZ = GALLERY_START - Math.floor(projects.length / 2) * PAIR_SPACING;
+  const panelSide = projects.length % 2; /* continues the zig-zag */
+
+  const skillsPanel = document.querySelector("#projects .wpanel");
+  if (skillsPanel) {
+    skillsPanel.dataset.wx = String(panelSide ? GALLERY_WALL_X : -GALLERY_WALL_X);
+    skillsPanel.dataset.wy = "0";
+    skillsPanel.dataset.wz = String(panelZ);
+    skillsPanel.dataset.wry = panelSide ? "-90" : "90";
+  }
+
+  const contactCard = document.querySelector("#contact .wcard--end");
+  if (contactCard) {
+    contactCard.dataset.wx = "0";
+    contactCard.dataset.wz = String(panelZ - 900);
+  }
 })();
 
 /* ---------------- 3D resume wall ----------------
@@ -215,12 +242,14 @@ const projects = [
   const endZ = farZ + 820; /* camera stops just in front of the end wall */
   const travel = -endZ;
 
-  /* Corridor floor + ceiling grids */
+  /* Corridor floor + ceiling grids — width matches the hallway walls */
+  const corridorHalfWidth = GALLERY_WALL_X * lateralScale + 12;
+  const corridorLength = Math.round(travel + 2600);
   const makeGrid = (className, y, flip) => {
     const element = document.createElement("div");
     element.className = className;
-    element.style.width = "3600px";
-    element.style.height = `${Math.round(travel + 2600)}px`;
+    element.style.width = `${Math.round(corridorHalfWidth * 2)}px`;
+    element.style.height = `${corridorLength}px`;
     const object = new CSS3DObject(element);
     object.rotation.x = (flip ? 1 : -1) * Math.PI / 2;
     object.position.set(0, y, endZ / 2 - 400);
@@ -228,6 +257,21 @@ const projects = [
   };
   makeGrid("wgrid wgrid--floor", -560, false);
   makeGrid("wgrid wgrid--ceiling", 560, true);
+
+  /* Hallway side walls the project paintings hang on. They sit 12px behind
+     the painting planes so coplanar elements never fight for paint order. */
+  const makeWall = (side) => {
+    const element = document.createElement("div");
+    element.className = "wgrid wgrid--wall";
+    element.style.width = `${corridorLength}px`;
+    element.style.height = "1120px";
+    const object = new CSS3DObject(element);
+    object.rotation.y = -side * Math.PI / 2; /* left wall faces +X, right faces -X */
+    object.position.set(side * corridorHalfWidth, 0, endZ / 2 - 400);
+    scene.add(object);
+  };
+  makeWall(-1);
+  makeWall(1);
 
   /* Virtual page height that drives the camera dolly */
   driver.style.height = `${Math.round(travel + window.innerHeight * 0.75)}px`;
@@ -267,6 +311,7 @@ const projects = [
     const btn = event.target.closest(".wall-index__btn");
     if (!btn) return;
     const section = sections.find((item) => item.btn === btn);
+    closeFocus(); /* step out of any painting view first */
     const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
     window.scrollTo({ top: stageTop + span * (section.arrivalZ / endZ), behavior: "smooth" });
     targetFocusY = 0; /* recentre the camera */
@@ -277,6 +322,7 @@ const projects = [
   let pointerNX = 0;
   let pointerNY = 0;
   let targetFocusY = 0;
+  let focus = null; /* active painting view: { entry, x, y, z, ry } camera pose */
 
   function updateScroll() {
     const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
@@ -325,22 +371,72 @@ const projects = [
     targetFocusY = card.position.y - visibleHeight * 0.2;
   }
 
+  /* --- gallery focus mode: clicking a painting swings the camera off the
+     corridor axis to look at the artwork head-on. The card is real DOM,
+     so its GitHub/Live links stay clickable in this zoomed view. --- */
+
+  function enterFocus(entry) {
+    const card = entry.object;
+    const leftWall = card.position.x < 0;
+    const fovY = (camera.fov * Math.PI) / 180;
+    /* distance that fills ~70% of the viewport height with the painting */
+    const fit = (entry.element.offsetHeight * 1.45) / (2 * Math.tan(fovY / 2));
+    const dist = Math.min(Math.max(fit, 300), 700);
+    focus = {
+      entry,
+      x: card.position.x + (leftWall ? dist : -dist),
+      y: card.position.y,
+      z: card.position.z,
+      ry: leftWall ? Math.PI / 2 : -Math.PI / 2
+    };
+    document.body.classList.add("wall-focused");
+    document.documentElement.style.overflow = "hidden"; /* freeze the scroll dolly */
+  }
+
+  function closeFocus() {
+    if (!focus) return;
+    const z = focus.z;
+    focus = null;
+    document.body.classList.remove("wall-focused");
+    document.documentElement.style.overflow = "";
+    /* Resume the hallway exactly at the painting's depth: park the page scroll
+       there so the scroll-driven camera picks up again without a jump. */
+    currentZ = camera.position.z;
+    const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
+    window.scrollTo({ top: stageTop + span * (z / endZ), behavior: "auto" });
+    targetZ = z;
+  }
+
   entries.forEach((entry) => {
     entry.element.addEventListener("click", (event) => {
       if (event.target.closest("a")) return; /* links keep their normal behaviour */
-      focusEntry(entry);
+      if (entry.element.classList.contains("wcard--proj")) enterFocus(entry);
+      else focusEntry(entry);
     });
   });
 
-  /* Any manual navigation releases the focus offset and recenters the camera */
-  const clearFocus = () => { targetFocusY = 0; };
+  /* Any manual navigation releases the focus offset and recenters the camera;
+     while a painting is in focus, the same gestures step back into the hallway */
+  const closeButton = document.getElementById("gallery-close");
+  const clearFocus = () => {
+    if (focus) { closeFocus(); return; }
+    targetFocusY = 0;
+  };
+  if (closeButton) closeButton.addEventListener("click", closeFocus);
   window.addEventListener("wheel", clearFocus, { passive: true });
   window.addEventListener("touchstart", clearFocus, { passive: true });
   window.addEventListener("keydown", clearFocus);
 
-  /* Depth fog: fade cards in from the distance and out as they pass the camera */
+  /* Depth fog: fade cards in from the distance and out as they pass the camera.
+     While a painting is in focus it stays lit and everything else recedes. */
   function applyFog() {
     for (const { object, element } of entries) {
+      if (focus) {
+        const isFocused = focus.entry.object === object;
+        element.style.opacity = isFocused ? "1" : "0.14";
+        element.style.filter = isFocused ? "none" : "brightness(0.5)";
+        continue;
+      }
       const distance = camera.position.z - object.position.z; /* positive = ahead */
       let opacity = 1;
       if (distance < 320) opacity = Math.max(distance / 320, 0);
@@ -352,11 +448,22 @@ const projects = [
   }
 
   function frame() {
-    currentZ += (targetZ - currentZ) * 0.07;
-    camera.position.z = currentZ;
-    camera.position.y += (targetFocusY - camera.position.y) * 0.06;
-    camera.rotation.y += (-pointerNX * 0.05 - camera.rotation.y) * 0.04;
-    camera.rotation.x += (-pointerNY * 0.03 - camera.rotation.x) * 0.04;
+    if (focus) {
+      /* fly to the head-on painting view */
+      camera.position.x += (focus.x - camera.position.x) * 0.06;
+      camera.position.y += (focus.y - camera.position.y) * 0.06;
+      camera.position.z += (focus.z - camera.position.z) * 0.07;
+      camera.rotation.y += (focus.ry - camera.rotation.y) * 0.06;
+      camera.rotation.x += -camera.rotation.x * 0.06;
+    } else {
+      /* scroll-driven hallway dolly */
+      currentZ += (targetZ - currentZ) * 0.07;
+      camera.position.z = currentZ;
+      camera.position.x += -camera.position.x * 0.06;
+      camera.position.y += (targetFocusY - camera.position.y) * 0.06;
+      camera.rotation.y += (-pointerNX * 0.05 - camera.rotation.y) * 0.04;
+      camera.rotation.x += (-pointerNY * 0.03 - camera.rotation.x) * 0.04;
+    }
     applyFog();
     renderer.render(scene, camera);
     requestAnimationFrame(frame);

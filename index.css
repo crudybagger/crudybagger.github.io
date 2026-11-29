@@ -612,6 +612,72 @@ a:focus-visible {
 
 .wgrid--floor { opacity: 0.7; }
 .wgrid--ceiling { opacity: 0.4; }
+.wgrid--wall { opacity: 0.5; }
+
+/* project paintings: framed artwork hanging on the hallway walls.
+   No transform hovers here — CSS3DObject owns the element transform. */
+.wall-3d .wcard--painting {
+  border-radius: 8px;
+  border-color: rgba(255, 213, 131, 0.3);
+  box-shadow:
+    inset 0 0 0 8px rgba(15, 22, 48, 0.95),
+    inset 0 0 0 9px rgba(255, 213, 131, 0.22),
+    0 34px 70px rgba(2, 6, 18, 0.72);
+}
+
+.wall-3d .wcard--painting:hover {
+  border-color: rgba(255, 213, 131, 0.6);
+  box-shadow:
+    inset 0 0 0 8px rgba(15, 22, 48, 0.95),
+    inset 0 0 0 9px rgba(255, 213, 131, 0.42),
+    0 34px 84px rgba(2, 6, 18, 0.8),
+    0 0 46px rgba(255, 213, 131, 0.18);
+}
+
+.wall-3d .wcard--painting .wcard__proj-num { color: rgba(255, 213, 131, 0.75); }
+
+/* gallery focus mode: vignette that spotlights the focused painting */
+.gallery-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(115% 90% at 50% 50%, transparent 42%, rgba(3, 6, 16, 0.85) 100%);
+  transition: opacity 0.45s ease;
+}
+
+body.wall-focused .gallery-dim { opacity: 1; }
+
+/* back-to-hallway button (only rendered in 3D wall mode) */
+.gallery-close {
+  position: absolute;
+  top: 84px;
+  right: 26px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  color: #061024;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(2, 8, 24, 0.55);
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.2s ease;
+}
+
+body.wall-focused .gallery-close { opacity: 1; transform: none; pointer-events: auto; }
+.gallery-close:hover { filter: brightness(1.12); }
+.gallery-close:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.gallery-close .icon { font-size: 1rem; }
 
 /* flight HUD */
 .hud {

@@ -25,6 +25,12 @@ html {
   overflow-x: clip; /* clip (not hidden) keeps position:sticky working */
 }
 
+/* Browsers without overflow:clip support would leave the page horizontally
+   scrollable; hidden is the next best safety net there. */
+@supports not (overflow: clip) {
+  html { overflow-x: hidden; }
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -32,6 +38,15 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
+  -webkit-text-size-adjust: 100%; /* stop iOS inflating text on rotation */
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* custom feedback instead of the gray flash */
+  /* The page swaps from a tall flat layout to the 3D mode's fixed scroll
+     driver once three.js loads; scroll anchoring would then "correct" a
+     restored scroll offset against content that no longer exists and park
+     the visitor somewhere they never were. The scroll driver owns scrolling
+     — anchor adjustments only fight it. */
+  overflow-anchor: none;
 }
 
 /* Deep-space backdrop: starfield + nebula glows, fixed behind everything */
@@ -61,6 +76,25 @@ a:focus-visible {
   border-radius: 6px;
 }
 
+/* Visually hidden, but still announced by screen readers */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Touch: remove the legacy double-tap-zoom delay on interactive elements.
+   Pinch-zoom stays fully available (never set user-scalable=no — it is an
+   accessibility blocker). */
+a, button { touch-action: manipulation; }
+
 .eyebrow {
   color: var(--teal);
   font-weight: 600;
@@ -74,7 +108,7 @@ a:focus-visible {
 
 .nav {
   position: fixed;
-  top: 14px;
+  top: max(14px, env(safe-area-inset-top, 0px)); /* clear notches/status bars */
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
@@ -132,6 +166,7 @@ a:focus-visible {
 
 .hero {
   position: relative;
+  min-height: 100vh; /* fallback for browsers without svh units */
   min-height: 100svh;
   width: min(1200px, 92vw);
   margin: 0 auto;
@@ -198,6 +233,13 @@ a:focus-visible {
   display: flex;
   justify-content: center;
   perspective: 1400px;
+  /* The aura is a spinning square much larger than the card, so its rotated
+     bounding box balloons past the scene (up to size x 1.41). On phones the
+     scene spans nearly the whole viewport and the escaped aura is exactly
+     what opens the horizontal scrollbar — so clip it here. The dark card
+     shadow clipped at the same edge is invisible against the page bg. */
+  overflow: hidden; /* fallback where overflow:clip is unsupported */
+  overflow: clip;
 }
 
 .holo-aura {
@@ -235,7 +277,13 @@ a:focus-visible {
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.8s cubic-bezier(0.22, 0.68, 0.32, 1);
   box-shadow: 0 30px 80px rgba(2, 8, 24, 0.65);
-  touch-action: none;
+}
+
+/* The foil tilt needs a precise pointer. On touch devices the card must
+   never hijack swipes meant to scroll the page, so the gesture lock is
+   desktop-only (index.js keeps the tilt listeners in sync with this query). */
+@media (hover: hover) and (pointer: fine) {
+  .holo-card { touch-action: none; }
 }
 
 .holo-card.tracking { transition: none; }
@@ -581,6 +629,7 @@ a:focus-visible {
   display: block;
   position: sticky;
   top: 0;
+  height: 100vh; /* fallback for browsers without svh units */
   height: 100svh;
   overflow: hidden;
   z-index: 2;
@@ -592,7 +641,7 @@ a:focus-visible {
 /* CSS3DRenderer disables pointer events on its camera element — cards opt back in */
 .wall-3d .wcard,
 .wall-3d .wpanel,
-.wall-3d .wsec__head { pointer-events: auto; margin: 0; cursor: pointer; }
+.wall-3d .wsec__head { pointer-events: auto; margin: 0; cursor: pointer; touch-action: manipulation; }
 
 .wall-3d .wcard { width: 390px; }
 .wall-3d .wcard--proj { width: 355px; }
@@ -699,6 +748,17 @@ a:focus-visible {
   height: 100%;
   border: 0;
   background: #0b1022;
+}
+
+/* temporary stand-in image for the live-site iframes (see LIVE_PREVIEWS in
+   index.js): fills the viewport exactly like the frame it replaces. */
+.browser__placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .browser__loading {
@@ -989,6 +1049,56 @@ body.wall-focused .gallery-close { opacity: 1; transform: none; pointer-events: 
   .wall-index { display: none; }
 }
 
+/* ---------------- small-screen notice ----------------
+   Revealed by index.js once per session when the page loads on a phone;
+   explains why live project previews are paused on small screens. */
+.mobile-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(520px, calc(100vw - 24px));
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(7, 11, 24, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(2, 8, 24, 0.6);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* display:flex above would override the hidden attribute */
+.mobile-note[hidden] { display: none; }
+
+.mobile-note > .icon { color: var(--teal); font-size: 1.25rem; flex: none; }
+.mobile-note p { margin: 0; }
+
+.mobile-note__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-note__close:hover { color: var(--text); border-color: rgba(100, 243, 200, 0.55); }
+.mobile-note__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
 /* ---------------- responsive + reduced motion ---------------- */
 
 @media (max-width: 1024px) {
@@ -1004,11 +1114,51 @@ body.wall-focused .gallery-close { opacity: 1; transform: none; pointer-events: 
 
   .scroll-cue { display: none; }
 
-  .wprojects { grid-template-columns: 1fr; }
+  /* minmax(0,1fr) — a bare 1fr track sizes to the cards' min-content width and
+     blows out the container on very narrow phones (grid blowout). */
+  .wprojects { grid-template-columns: minmax(0, 1fr); }
 
   .nav { gap: 0.7rem; width: max-content; max-width: 94vw; }
-  .nav__link span { display: none; }
+
+  /* Icon-only links on phones: hide the labels visually but keep them for
+     screen readers — display:none would strip the accessible names too. */
+  .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px; /* comfortable touch target */
+    min-height: 44px;
+  }
+  .nav__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
   .nav__link .icon { margin: 0; font-size: 1.05rem; }
+
+  /* focused-painting exit button: clear of the notch on phones */
+  .gallery-close { top: 76px; right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Very narrow phones: shrink the pill so brand + icons + résumé CTA all
+   stay inside it (the nav is fixed, so overflow there never scrolls the page,
+   but it should not stick out of the pill either). */
+@media (max-width: 400px) {
+  .nav { gap: 0.45rem; padding-left: 0.8rem; }
+  .nav__brand { font-size: 0.8rem; }
+  .nav__cta { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+}
+
+@media (max-width: 355px) {
+  .nav__brand { display: none; } /* the hero h1 carries the name anyway */
 }
 
 @media (prefers-reduced-motion: reduce) {

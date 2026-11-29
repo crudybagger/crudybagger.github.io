@@ -5,6 +5,12 @@
    3. 3D resume wall (three.js CSS3DRenderer, scroll-driven camera)
    ============================================================ */
 
+/* Live project previews are temporarily switched off: rendering every demo
+   site as a live iframe at once is too heavy. Browser-window project cards
+   show a themed placeholder image (assets/img/placeholders/) instead.
+   Flip this back to true to restore the live-site iframes. */
+const LIVE_PREVIEWS = false;
+
 const projects = [
   {
     name: "NeuroEvolution Flappy Bird",
@@ -104,21 +110,52 @@ const projects = [
     card.style.setProperty("--pfc", Math.min(Math.hypot(nx, ny) * 2, 1).toFixed(3));
   };
 
-  card.addEventListener("pointermove", (event) => {
-    const rect = card.getBoundingClientRect();
-    card.classList.add("tracking");
-    setPointer(
-      clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100),
-      clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)
-    );
-  });
+  /* The foil tilt needs a precise pointer. On touch devices the card must
+     never hijack swipes meant to scroll the page, so both the tracking
+     listeners here and the touch-action lock (index.css) stay pointer-fine
+     only. Phones keep the static showcase tilt set below. */
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.classList.add("tracking");
+      setPointer(
+        clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100),
+        clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)
+      );
+    });
 
-  card.addEventListener("pointerleave", () => {
-    card.classList.remove("tracking"); /* re-enables the eased return transition */
-    setPointer(50, 50);
-  });
+    card.addEventListener("pointerleave", () => {
+      card.classList.remove("tracking"); /* re-enables the eased return transition */
+      setPointer(50, 50);
+    });
+  }
 
   setPointer(62, 36);
+})();
+
+/* ---------------- small-screen notice ----------------
+   Phones keep the 3D corridor but pause the live project previews. Explain
+   that once per browsing session (sessionStorage), so refreshing or
+   navigating back stays quiet. */
+
+(function initMobileNote() {
+  const note = document.getElementById("mobile-note");
+  const close = document.getElementById("mobile-note-close");
+  if (!note || !close) return;
+
+  const isDismissed = () => {
+    try { return sessionStorage.getItem("mobile-note-dismissed") === "1"; }
+    catch (error) { return false; } /* private mode: just show it again */
+  };
+
+  close.addEventListener("click", () => {
+    note.hidden = true;
+    try { sessionStorage.setItem("mobile-note-dismissed", "1"); } catch (error) { /* private mode */ }
+  });
+
+  if (window.matchMedia("(max-width: 719px)").matches && !isDismissed()) {
+    note.hidden = false;
+  }
 })();
 
 /* Corridor half-width: the walls the project paintings hang on */
@@ -151,6 +188,17 @@ const GALLERY_WALL_X = 430;
         const demo = new URL(project.demo);
         urlLabel = (demo.hostname.replace(/^www\./, "") + demo.pathname).replace(/\/+$/, "");
       } catch (error) { /* keep the raw string if the URL is malformed */ }
+      /* While LIVE_PREVIEWS is off, the window's viewport shows a themed
+         placeholder image instead of running the real site. */
+      const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const viewportBody = LIVE_PREVIEWS ? `
+          <div class="browser__loading" aria-hidden="true"><span class="browser__spinner"></span><span>Loading live site…</span></div>
+          <iframe class="browser__frame" data-src="${project.demo}" title="${project.name} — live demo"></iframe>
+          <div class="browser__fallback" hidden>
+            <p>The live preview couldn’t load here.</p>
+            <a href="${project.demo}" target="_blank" rel="noopener">Open the live site&nbsp;↗</a>
+          </div>` : `
+          <img class="browser__placeholder" src="assets/img/placeholders/${num}-${slug}.svg" alt="${project.name} — preview placeholder" loading="lazy">`;
       card.className = "wcard wcard--proj wcard--browser";
       card.innerHTML = `
       <div class="wcard__proj-head">
@@ -163,13 +211,7 @@ const GALLERY_WALL_X = 430;
           <span class="browser__url" title="${project.demo}">${urlLabel}</span>
           <a class="browser__open" href="${project.demo}" target="_blank" rel="noopener" aria-label="Open ${project.name} in a new tab">↗</a>
         </div>
-        <div class="browser__viewport">
-          <div class="browser__loading" aria-hidden="true"><span class="browser__spinner"></span><span>Loading live site…</span></div>
-          <iframe class="browser__frame" data-src="${project.demo}" title="${project.name} — live demo"></iframe>
-          <div class="browser__fallback" hidden>
-            <p>The live preview couldn’t load here.</p>
-            <a href="${project.demo}" target="_blank" rel="noopener">Open the live site&nbsp;↗</a>
-          </div>
+        <div class="browser__viewport">${viewportBody}
           <span class="browser__hint" aria-hidden="true">Open live&nbsp;↗</span>
         </div>
       </div>
@@ -179,6 +221,10 @@ const GALLERY_WALL_X = 430;
         <a href="${project.repo}" target="_blank" rel="noopener">GitHub</a>
         <a class="wcard__actions--live" href="${project.demo}" target="_blank" rel="noopener">Live ↗</a>
       </div>`;
+
+      /* Placeholder mode has no frame to spin up: mark the card as loaded so
+         the fog loop (and the flat fallback observer) never try to activate it. */
+      if (!LIVE_PREVIEWS) card.dataset.liveLoaded = "1";
 
       /* In focus mode the window itself opens the live site in a new tab;
          unfocused clicks bubble up and just swing the camera in. */
@@ -238,9 +284,11 @@ const GALLERY_WALL_X = 430;
 /* ---------------- live browser windows ----------------
    The iframes stay src-less until the visitor is close to them: in 3D wall
    mode the depth-fog loop assigns src by camera distance, in the flat
-   fallback an IntersectionObserver does it as cards scroll into view. */
+   fallback an IntersectionObserver does it as cards scroll into view.
+   All of this sleeps while LIVE_PREVIEWS is off (placeholder mode). */
 
 function activateBrowserFrame(card) {
+  if (!LIVE_PREVIEWS) return; /* placeholder mode: nothing to load */
   if (card.dataset.liveLoaded) return;
   card.dataset.liveLoaded = "1";
 
@@ -248,6 +296,20 @@ function activateBrowserFrame(card) {
   if (!frame) return;
   const loading = card.querySelector(".browser__loading");
   const fallback = card.querySelector(".browser__fallback");
+
+  /* Small screens keep the 3D corridor but never load the live sites: a
+     dozen simultaneous live pages is far too heavy for mobile GPUs, memory
+     and battery. The window swaps to its open-in-a-new-tab fallback card. */
+  if (window.matchMedia("(max-width: 719px)").matches) {
+    frame.remove();
+    if (loading) loading.remove();
+    if (fallback) {
+      const text = fallback.querySelector("p");
+      if (text) text.textContent = "Live previews are paused on small screens.";
+      fallback.hidden = false;
+    }
+    return;
+  }
 
   /* Cross-origin sites can’t be probed for “blocked by X-Frame-Options”, so
      treat “no load event within 12s” as unavailable and offer the
@@ -273,6 +335,7 @@ function activateBrowserFrame(card) {
 }
 
 function initFlatBrowserFrames() {
+  if (!LIVE_PREVIEWS) return; /* placeholder mode: nothing to load */
   const cards = [...document.querySelectorAll(".wcard--browser")];
   if (!cards.length) return;
   if (!("IntersectionObserver" in window)) {
@@ -295,10 +358,12 @@ function initFlatBrowserFrames() {
    link stays clickable. Scrolling dollies the camera backwards through the
    corridor of cards; the page uses a tall "scroll driver" spacer for that. */
 
+/* Small screens keep the full 3D hallway — only reduced motion (or a failed
+   CDN load) drops to the flat layout. Phones just never spin up the live
+   iframes (see activateBrowserFrame) so the corridor stays smooth. */
 (async function initWall() {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const smallScreen = window.matchMedia("(max-width: 719px)").matches;
-  if (reducedMotion || smallScreen) {
+  if (reducedMotion) {
     initFlatBrowserFrames(); /* flat fallback */
     return;
   }
@@ -315,7 +380,7 @@ function initFlatBrowserFrames() {
     return;
   }
 
-  const stage = document.getElementById("stage-wrap");
+  const hero = document.querySelector(".hero");
   const host = document.getElementById("wall");
   const content = document.getElementById("wall-content");
   const driver = document.getElementById("scroll-driver");
@@ -323,7 +388,21 @@ function initFlatBrowserFrames() {
   const hudZone = document.getElementById("hud-zone");
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 20000);
+
+  /* Portrait phones would get a razor-thin horizontal field of view at the
+     desktop fov of 50°, pushing side-hung cards out of frame far too early.
+     Widen the vertical fov on narrow aspects (keeping the horizontal fov of
+     the desktop view); landscape and desktop stay at exactly 50°. */
+  const fovForAspect = (aspect) => {
+    const widened = (2 * Math.atan(Math.tan((50 * Math.PI) / 360) / Math.max(aspect, 0.1)) * 180) / Math.PI;
+    return Math.min(75, Math.max(50, widened));
+  };
+  const camera = new THREE.PerspectiveCamera(
+    fovForAspect(window.innerWidth / window.innerHeight),
+    window.innerWidth / window.innerHeight,
+    1,
+    20000
+  );
   camera.position.set(0, 0, 0);
 
   const renderer = new CSS3DRenderer();
@@ -383,9 +462,27 @@ function initFlatBrowserFrames() {
   makeWall(1);
 
   /* Virtual page height that drives the camera dolly */
-  driver.style.height = `${Math.round(travel + window.innerHeight * 0.75)}px`;
+  const setDriverHeight = () => {
+    driver.style.height = `${Math.round(travel + window.innerHeight * 0.75)}px`;
+  };
+  setDriverHeight();
 
-  const stageTop = stage.offsetTop;
+  /* Entrance hold: once the sticky stage has fully replaced the hero, the
+     camera stays parked at the hallway entrance for this much scroll before
+     the walk begins — a beat to take the doorway in. */
+  let holdPx = Math.round(window.innerHeight * 0.5);
+
+  /* Hero boundary: the scroll offset at which the stage sticks and fills
+     the viewport. Measured live rather than cached — a stuck sticky
+     element's offsetTop reports its sticky-adjusted position in Chrome, so
+     a reload with the scroll restored mid-hallway would otherwise reset the
+     camera to the entrance, and the hero can also change height after load
+     (webfonts, window resizes). */
+  let stageTop = 0;
+  const measureStageTop = () => {
+    stageTop = hero ? Math.max(hero.getBoundingClientRect().bottom + window.scrollY, 0) : 0;
+  };
+  measureStageTop();
 
   /* Right-side section index: buttons fly to each zone of the timeline.
      Section depths are read from the wall elements' own data-wz attributes. */
@@ -421,8 +518,7 @@ function initFlatBrowserFrames() {
     if (!btn) return;
     const section = sections.find((item) => item.btn === btn);
     closeFocus(); /* step out of any painting view first */
-    const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
-    window.scrollTo({ top: stageTop + span * (section.arrivalZ / endZ), behavior: "smooth" });
+    window.scrollTo({ top: scrollForCameraZ(section.arrivalZ), behavior: "smooth" });
     targetFocusY = 0; /* recentre the camera */
   });
 
@@ -433,9 +529,17 @@ function initFlatBrowserFrames() {
   let targetFocusY = 0;
   let focus = null; /* active painting view: { entry, x, y, z, ry } camera pose */
 
-  function updateScroll() {
+  /* Page scroll offset that parks the camera at a given hallway depth:
+     hero boundary + entrance hold + the scroll-driven dolly span. */
+  function scrollForCameraZ(z) {
     const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
-    const progress = Math.min(Math.max((window.scrollY - stageTop) / span, 0), 1);
+    return stageTop + holdPx + span * (z / endZ);
+  }
+
+  function updateScroll() {
+    measureStageTop();
+    const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
+    const progress = Math.min(Math.max((window.scrollY - stageTop - holdPx) / span, 0), 1);
     targetZ = endZ * progress;
     hudBar.style.width = (progress * 100).toFixed(1) + "%";
     for (const zone of zones) {
@@ -457,11 +561,15 @@ function initFlatBrowserFrames() {
 
   window.addEventListener("scroll", updateScroll, { passive: true });
 
-  /* Subtle drag-free look-around parallax */
-  window.addEventListener("pointermove", (event) => {
-    pointerNX = (event.clientX / window.innerWidth) * 2 - 1;
-    pointerNY = (event.clientY / window.innerHeight) * 2 - 1;
-  }, { passive: true });
+  /* Subtle drag-free look-around parallax — desktop pointers only: on touch
+     devices pointermove fires mid-gesture while scrolling and would fight
+     the scroll-driven dolly. */
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    window.addEventListener("pointermove", (event) => {
+      pointerNX = (event.clientX / window.innerWidth) * 2 - 1;
+      pointerNY = (event.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+  }
 
   /* Clicking a wall card auto-scrolls the timeline so the card lands
      at the top of the viewport. Scroll still drives the camera, so we
@@ -471,9 +579,7 @@ function initFlatBrowserFrames() {
   function focusEntry(entry) {
     const card = entry.object;
     const targetCamZ = Math.min(Math.max(card.position.z + FOCUS_DISTANCE, endZ), 0);
-    const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
-    const progress = targetCamZ / endZ;
-    window.scrollTo({ top: stageTop + span * progress, behavior: "smooth" });
+    window.scrollTo({ top: scrollForCameraZ(targetCamZ), behavior: "smooth" });
 
     /* Nudge the camera down so the card sits in the upper part of the screen */
     const visibleHeight = 2 * FOCUS_DISTANCE * Math.tan(((camera.fov * Math.PI) / 180) / 2);
@@ -513,8 +619,7 @@ function initFlatBrowserFrames() {
     /* Resume the hallway exactly at the painting's depth: park the page scroll
        there so the scroll-driven camera picks up again without a jump. */
     currentZ = camera.position.z;
-    const span = Math.max(driver.offsetHeight - window.innerHeight, 1);
-    window.scrollTo({ top: stageTop + span * (z / endZ), behavior: "auto" });
+    window.scrollTo({ top: scrollForCameraZ(z), behavior: "auto" });
     targetZ = z;
   }
 
@@ -544,7 +649,14 @@ function initFlatBrowserFrames() {
   };
   if (closeButton) closeButton.addEventListener("click", closeFocus);
   window.addEventListener("wheel", clearFocus, { passive: true });
-  window.addEventListener("touchstart", clearFocus, { passive: true });
+  /* On touch, the first finger down must not eat taps that are heading for a
+     link, a button or any wall piece (those navigate, open the live site or
+     switch focus); touching the corridor itself steps back into the hallway. */
+  window.addEventListener("touchstart", (event) => {
+    if (!focus) return;
+    if (event.target.closest("a, button, .wcard, .wpanel, .wsec__head")) return;
+    closeFocus();
+  }, { passive: true });
   window.addEventListener("keydown", clearFocus);
 
   /* Depth fog: fade cards in from the distance and out as they pass the camera.
@@ -601,6 +713,20 @@ function initFlatBrowserFrames() {
       camera.position.y += (targetFocusY - camera.position.y) * 0.06;
       camera.rotation.y += (-pointerNX * 0.05 - camera.rotation.y) * 0.04;
       camera.rotation.x += (-pointerNY * 0.03 - camera.rotation.x) * 0.04;
+
+      /* Reveal parallax: while the sticky stage is still sliding up behind
+         the hero, the on-screen band would frame only the ceiling-heavy top
+         half of the entrance view, which reads as a tilted, from-above
+         perspective. Panning the rendered view up by half the remaining
+         slide keeps the vanishing point centred in whatever band is
+         actually visible — the hallway opens up centred from the bottom
+         edge instead. Once the stage sticks, the pan is zero. */
+      const reveal = Math.max(stageTop - window.scrollY, 0);
+      const shift = Math.round(reveal / 2);
+      if (host.__revealShift !== shift) {
+        host.__revealShift = shift;
+        host.style.transform = shift > 0 ? `translateY(${-shift}px)` : "";
+      }
     }
     applyFog();
     renderer.render(scene, camera);
@@ -608,12 +734,24 @@ function initFlatBrowserFrames() {
   }
 
   window.addEventListener("resize", () => {
+    /* The layout mode no longer depends on width, so rotations and URL-bar
+       collapses only need a fresh projection (incl. the portrait fov). The
+       scroll mapping is re-derived too: the hero boundary, entrance hold and
+       driver height all scale with the viewport. */
     camera.aspect = window.innerWidth / window.innerHeight;
+    camera.fov = fovForAspect(camera.aspect);
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    holdPx = Math.round(window.innerHeight * 0.5);
+    setDriverHeight();
+    updateScroll();
   });
 
   updateScroll();
+  currentZ = targetZ; /* no fly-in when the page loads mid-hallway */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => updateScroll()); /* webfonts can move the hero boundary */
+  }
   frame();
 })();
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sarang Nagpal | Portfolio</title>
   <meta name="description" content="Portfolio of Sarang Nagpal — Data Engineer and Software Engineer. Explore a holographic contact card and fly through a 3D resume wall of experience, projects and education.">
   <link rel="icon" href="assets/person-fill.svg">
@@ -22,6 +22,15 @@
       <a class="nav__cta" href="assets/Resume.pdf" target="_blank" rel="noopener"><i class="icon ion-ios-paper"></i>Résumé</a>
     </div>
   </nav>
+
+  <!-- One-time notice for phones: explains the paused live previews (index.js) -->
+  <div class="mobile-note" id="mobile-note" role="note" aria-label="Small screen notice" hidden>
+    <i class="icon ion-android-phone-portrait" aria-hidden="true"></i>
+    <p>Small screen detected — live project previews are paused to keep the 3D gallery smooth. Scroll to walk the hallway and tap any piece to see it up close.</p>
+    <button class="mobile-note__close" id="mobile-note-close" type="button" aria-label="Dismiss notice">
+      <i class="icon ion-close" aria-hidden="true"></i>
+    </button>
+  </div>
 
   <header class="hero">
     <div class="hero__copy">

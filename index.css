@@ -244,10 +244,10 @@ a, button { touch-action: manipulation; }
 
 .holo-aura {
   position: absolute;
-  top: -8%;
-  left: -8%;
-  width: 116%;
-  height: 116%;
+  top: 16%;
+  left: 16%;
+  width: 68%;
+  height: 68%;
   border-radius: 50%;
   background: conic-gradient(from 120deg,
     rgba(100, 243, 200, 0.35),
@@ -1167,6 +1167,5 @@ body.wall-focused .gallery-close { opacity: 1; transform: none; pointer-events: 
   .holo-card__scan,
   .scroll-cue svg { animation: none; }
 }
-
 
 

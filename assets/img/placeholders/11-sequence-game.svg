@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" role="img" aria-label="Placeholder preview for Sequence Game: 15-tile game built in React with solving mechanics.">
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64f3c8"/>
+      <stop offset="1" stop-color="#67a8ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#67a8ff" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#0b1022" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05070f" stop-opacity="0.6"/>
+    </radialGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(103,168,255,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="420" height="300" fill="#0b1022"/>
+  <rect width="420" height="300" fill="url(#grid)"/>
+  <rect width="420" height="300" fill="url(#glow)"/>
+
+  <!-- ghost project number watermark -->
+  <text x="210" y="150" text-anchor="middle" dominant-baseline="middle"
+        font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="190" font-weight="700"
+        fill="rgba(103,168,255,0.07)">11</text>
+
+  <!-- project motif -->
+  <g transform="translate(210 58)">
+    <g fill="rgba(103,168,255,0.28)">
+      <rect x="-18" y="-18" width="10" height="10" rx="2.5"/><rect x="-5" y="-18" width="10" height="10" rx="2.5"/>
+      <rect x="-18" y="-5" width="10" height="10" rx="2.5"/><rect x="-5" y="-5" width="10" height="10" rx="2.5"/><rect x="8" y="-5" width="10" height="10" rx="2.5"/>
+      <rect x="-18" y="8" width="10" height="10" rx="2.5"/><rect x="-5" y="8" width="10" height="10" rx="2.5"/><rect x="8" y="8" width="10" height="10" rx="2.5"/>
+    </g>
+    <rect x="8" y="-18" width="10" height="10" rx="2.5" fill="none" stroke="rgba(167,180,214,0.5)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <rect x="17" y="-27" width="10" height="10" rx="2.5" fill="rgba(100,243,200,0.14)" stroke="#64f3c8" stroke-width="1.4"/>
+  </g>
+
+  <!-- project name -->
+  <text x="210" y="110" text-anchor="middle"
+        font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="21" font-weight="700"
+        fill="#eef3ff">Sequence Game</text>
+  <rect x="185" y="120" width="50" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- description -->
+  <text x="210" y="147" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="13" fill="#a7b4d6">15-tile game built in React with solving</text>
+  <text x="210" y="166" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="13" fill="#a7b4d6">mechanics.</text>
+
+  <!-- tags -->
+
+    <rect x="113.0" y="192" width="55" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="140.5" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">React</text>
+    <rect x="176.0" y="192" width="75" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="213.5" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">Frontend</text>
+    <rect x="259.0" y="192" width="48" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="283.0" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">Game</text>
+
+  <!-- status label -->
+  <text x="210" y="262" text-anchor="middle"
+        font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="3"
+        fill="#64f3c8">LIVE PREVIEW PAUSED</text>
+</svg>

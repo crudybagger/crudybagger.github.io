@@ -1,223 +1,1172 @@
+/* ============================================================
+   Sarang Nagpal — portfolio styles
+   1. Base + space background      2. Nav + hero
+   3. Holographic contact card     4. 3D wall + flat fallback
+   ============================================================ */
+
 :root {
-  --bg: #0b1020;
-  --surface: #121a33;
-  --surface-2: #1a2447;
-  --text: #edf2ff;
-  --muted: #b7c1dc;
-  --primary: #64f3c8;
-  --primary-2: #67a8ff;
-  --border: rgba(203, 214, 255, 0.18);
-  --shadow: 0 18px 40px rgba(3, 8, 20, 0.35);
+  --bg: #05070f;
+  --surface: rgba(16, 24, 48, 0.72);
+  --text: #eef3ff;
+  --muted: #a7b4d6;
+  --teal: #64f3c8;
+  --blue: #67a8ff;
+  --violet: #b06cff;
+  --gold: #ffd583;
+  --border: rgba(150, 175, 255, 0.16);
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip; /* clip (not hidden) keeps position:sticky working */
+}
+
+/* Browsers without overflow:clip support would leave the page horizontally
+   scrollable; hidden is the next best safety net there. */
+@supports not (overflow: clip) {
+  html { overflow-x: hidden; }
+}
+
 body {
   margin: 0;
-  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background:
-    radial-gradient(circle at 10% 10%, #1c2c5a 0, transparent 35%),
-    radial-gradient(circle at 85% 20%, #14294f 0, transparent 30%),
-    var(--bg);
+  font-family: var(--font-body);
   color: var(--text);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%; /* stop iOS inflating text on rotation */
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* custom feedback instead of the gray flash */
+  /* The page swaps from a tall flat layout to the 3D mode's fixed scroll
+     driver once three.js loads; scroll anchoring would then "correct" a
+     restored scroll offset against content that no longer exists and park
+     the visitor somewhere they never were. The scroll driver owns scrolling
+     — anchor adjustments only fight it. */
+  overflow-anchor: none;
 }
 
-.container { width: min(1120px, 92vw); margin: 0 auto; }
-.section { padding: 4.5rem 0; }
-.muted { color: var(--muted); }
-.eyebrow { color: var(--primary); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; margin: 0 0 0.6rem; }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: clamp(1.9rem, 4.8vw, 3.3rem); line-height: 1.15; margin-bottom: 1rem; }
-h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 1.2rem; }
-h3 { font-size: 1.1rem; margin-bottom: 0.45rem; }
+/* Deep-space backdrop: starfield + nebula glows, fixed behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 25px 45px, rgba(255, 255, 255, 0.55), transparent 1.6px),
+    radial-gradient(1.5px 1.5px at 160px 190px, rgba(160, 210, 255, 0.45), transparent 2px),
+    radial-gradient(1px 1px at 310px 90px, rgba(255, 255, 255, 0.4), transparent 1.6px),
+    radial-gradient(1px 1px at 385px 260px, rgba(100, 243, 200, 0.4), transparent 1.6px),
+    radial-gradient(1300px 800px at 85% -10%, rgba(103, 168, 255, 0.14), transparent 60%),
+    radial-gradient(1000px 700px at -10% 30%, rgba(100, 243, 200, 0.09), transparent 60%),
+    radial-gradient(1400px 900px at 50% 115%, rgba(176, 108, 255, 0.12), transparent 60%);
+  background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
 
-.site-header { padding-bottom: 3rem; }
+h1, h2, h3, p { margin: 0; }
+img { max-width: 100%; }
+
+a:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Visually hidden, but still announced by screen readers */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Touch: remove the legacy double-tap-zoom delay on interactive elements.
+   Pinch-zoom stays fully available (never set user-scalable=no — it is an
+   accessibility blocker). */
+a, button { touch-action: manipulation; }
+
+.eyebrow {
+  color: var(--teal);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  margin: 0 0 0.6rem;
+}
+
+/* ---------------- nav ---------------- */
+
 .nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  margin-top: 1rem;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px)); /* clear notches/status bars */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
+  gap: 1.2rem;
+  padding: 0.45rem 0.55rem 0.45rem 1.1rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  backdrop-filter: blur(12px);
-  background: rgba(10, 16, 34, 0.68);
+  background: rgba(7, 11, 24, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
-.brand { color: var(--text); text-decoration: none; font-weight: 700; }
-.nav-links { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
-.nav-link {
+
+.nav__brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav__links { display: flex; align-items: center; gap: 0.35rem; }
+
+.nav__link {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.92rem;
-  padding: 0.25rem 0.45rem;
-  border-radius: 0.5rem;
+  font-size: 0.86rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.nav-link:hover, .nav-link.active { color: var(--text); background: rgba(103, 168, 255, 0.2); }
 
-.nav-toggle {
-  display: none;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  padding: 0.2rem 0.5rem;
-  font-size: 1.1rem;
-}
+.nav__link .icon { margin-right: 0.32rem; }
+.nav__link:hover { color: var(--text); background: rgba(103, 168, 255, 0.14); }
 
-.hero {
-  display: grid;
-  grid-template-columns: 210px 1fr;
-  gap: 2.2rem;
-  margin-top: 3.2rem;
-  align-items: center;
-}
-.hero-avatar {
-  width: 210px;
-  height: 210px;
-  border-radius: 1.2rem;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-}
-.hero-copy { color: var(--muted); max-width: 62ch; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.4rem 0 1.2rem; }
-.quick-facts { padding: 0; margin: 0; list-style: none; display: grid; gap: 0.4rem; color: var(--muted); }
-
-.btn {
-  text-decoration: none;
+.nav__cta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  border-radius: 0.65rem;
-  padding: 0.62rem 0.95rem;
-  border: 1px solid transparent;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  color: #061024;
   font-weight: 600;
-  font-size: 0.9rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.btn:hover { transform: translateY(-1px); }
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-  color: #081228;
-  box-shadow: 0 8px 16px rgba(75, 163, 255, 0.35);
-}
-.btn-secondary {
-  color: var(--text);
-  border-color: var(--border);
-  background: rgba(147, 170, 234, 0.1);
+  font-size: 0.86rem;
+  text-decoration: none;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  transition: filter 0.2s ease;
 }
 
-.section-heading { margin-bottom: 1.3rem; }
-.section-heading.split { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.nav__cta:hover { filter: brightness(1.1); }
 
-.timeline { display: grid; gap: 1rem; }
-.timeline-item {
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.03), rgba(103, 168, 255, 0.02));
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  padding: 1rem 1.15rem;
-  box-shadow: var(--shadow);
+/* ---------------- hero ---------------- */
+
+.hero {
+  position: relative;
+  min-height: 100vh; /* fallback for browsers without svh units */
+  min-height: 100svh;
+  width: min(1200px, 92vw);
+  margin: 0 auto;
+  padding: 7rem 0 4.5rem;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 3rem;
 }
-.timeline-meta { color: var(--primary); font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; }
-.timeline-item ul { margin: 0.55rem 0 0; padding-left: 1.1rem; color: var(--muted); }
 
-.grid { display: grid; gap: 1rem; }
-.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  padding: 1rem;
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.06;
+  margin: 0.6rem 0 1.1rem;
+  background: linear-gradient(120deg, #ffffff 30%, var(--blue) 75%, var(--teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-.card p { color: var(--muted); }
-.certification { background: linear-gradient(160deg, var(--surface), var(--surface-2)); }
 
-.filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.filter-btn {
-  border: 1px solid var(--border);
-  background: rgba(12, 24, 54, 0.7);
+.hero__sub { color: var(--muted); max-width: 52ch; }
+
+.hero__copy { position: relative; z-index: 1; }
+
+.hero__facts {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 0.5rem;
   color: var(--muted);
-  border-radius: 999px;
-  font-size: 0.82rem;
-  padding: 0.34rem 0.7rem;
-  cursor: pointer;
+  font-size: 0.92rem;
 }
-.filter-btn.active { color: #091225; background: var(--primary); border-color: transparent; }
 
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.project-card {
-  background: linear-gradient(165deg, #101a34, #121a31);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  padding: 1rem;
-  display: grid;
-  gap: 0.65rem;
-}
-.project-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: start; }
-.project-card h3 { margin-bottom: 0; }
-.project-card p { color: var(--muted); min-height: 3.2rem; }
-.project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.tag {
+.hero__facts .icon { color: var(--teal); margin-right: 0.5rem; }
+
+.scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
   font-size: 0.72rem;
-  color: var(--primary);
-  border: 1px solid rgba(100, 243, 200, 0.35);
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
-.project-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
-.project-actions a { text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 0.55rem; padding: 0.35rem 0.65rem; font-size: 0.84rem; }
-.project-actions a:hover { border-color: var(--primary-2); }
 
-.contact-wrap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-items: start;
+.scroll-cue svg { color: var(--teal); animation: bob 1.9s ease-in-out infinite; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
 }
-.contact-links { display: grid; gap: 0.55rem; }
-.contact-links a {
+
+/* ---------------- holographic contact card ---------------- */
+
+.holo-scene {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+  /* The aura is a spinning square much larger than the card, so its rotated
+     bounding box balloons past the scene (up to size x 1.41). On phones the
+     scene spans nearly the whole viewport and the escaped aura is exactly
+     what opens the horizontal scrollbar — so clip it here. The dark card
+     shadow clipped at the same edge is invisible against the page bg. */
+  overflow: hidden; /* fallback where overflow:clip is unsupported */
+  overflow: clip;
+}
+
+.holo-aura {
+  position: absolute;
+  top: -8%;
+  left: -8%;
+  width: 116%;
+  height: 116%;
+  border-radius: 50%;
+  background: conic-gradient(from 120deg,
+    rgba(100, 243, 200, 0.35),
+    rgba(103, 168, 255, 0.35),
+    rgba(176, 108, 255, 0.35),
+    rgba(100, 243, 200, 0.35));
+  filter: blur(48px);
+  opacity: 0.5;
+  animation: aura-spin 18s linear infinite;
+  /* decorative glow: never intercept pointer events, even when the tilting
+     card dips behind its z=0 plane inside the scene's 3D rendering context */
+  pointer-events: none;
+}
+
+@keyframes aura-spin { to { transform: rotate(360deg); } }
+
+.holo-card {
+  --px: 62;
+  --py: 36;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  width: min(400px, 84vw);
+  aspect-ratio: 0.72;
+  border-radius: 24px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.8s cubic-bezier(0.22, 0.68, 0.32, 1);
+  box-shadow: 0 30px 80px rgba(2, 8, 24, 0.65);
+}
+
+/* The foil tilt needs a precise pointer. On touch devices the card must
+   never hijack swipes meant to scroll the page, so the gesture lock is
+   desktop-only (index.js keeps the tilt listeners in sync with this query). */
+@media (hover: hover) and (pointer: fine) {
+  .holo-card { touch-action: none; }
+}
+
+.holo-card.tracking { transition: none; }
+
+/* Decorative card face (foil + blended overlays). It is pushed BACK 30px
+   (translateZ(-30px)) rather than popping the content forward, because
+   Firefox hit-testing collapses the hit region of a 3D-transformed element
+   onto its preserve-3d ancestor when mix-blend-mode overlays share the
+   subtree. Keeping the interactive __inner layer un-transformed keeps every
+   link clickable in Firefox while preserving the same 30px depth parallax. */
+.holo-card__face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transform: translateZ(-30px);
+}
+
+.holo-card__foil,
+.holo-card__shine,
+.holo-card__glare,
+.holo-card__scan {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* iridescent foil base */
+.holo-card__foil {
+  background:
+    radial-gradient(80% 60% at 20% 15%, rgba(100, 243, 200, 0.26), transparent 60%),
+    radial-gradient(70% 60% at 85% 25%, rgba(103, 168, 255, 0.28), transparent 60%),
+    radial-gradient(90% 70% at 50% 100%, rgba(176, 108, 255, 0.28), transparent 65%),
+    linear-gradient(160deg, #0c1430, #0a0f24 55%, #101a3c);
+}
+
+/* pointer-tracked rainbow sheen */
+.holo-card__shine {
+  z-index: 1;
+  mix-blend-mode: color-dodge;
+  opacity: 0.55;
+  filter: saturate(1.4);
+  background: linear-gradient(115deg,
+    transparent 20%,
+    rgba(100, 243, 200, 0.35) 35%,
+    rgba(103, 168, 255, 0.35) 45%,
+    rgba(176, 108, 255, 0.35) 55%,
+    rgba(255, 213, 131, 0.3) 65%,
+    transparent 80%);
+  background-size: 250% 250%;
+  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%);
+}
+
+/* specular glare that follows the pointer */
+.holo-card__glare {
+  z-index: 2;
+  mix-blend-mode: overlay;
+  background: radial-gradient(45% 45%
+    at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    rgba(255, 255, 255, 0.5),
+    rgba(10, 16, 40, 0) 70%);
+}
+
+/* hologram scanlines */
+.holo-card__scan {
+  z-index: 2;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+  background: repeating-linear-gradient(0deg,
+    rgba(160, 220, 255, 0.55) 0 1px,
+    transparent 1px 4px);
+  animation: scan-drift 9s linear infinite;
+}
+
+@keyframes scan-drift {
+  from { background-position-y: 0; }
+  to { background-position-y: 400px; }
+}
+
+.holo-card__inner {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.3rem;
+  border-radius: inherit;
+  /* deliberately NO 3D transform here — see .holo-card__face comment (Firefox) */
+}
+
+.holo-card__head { display: flex; align-items: center; gap: 1rem; }
+
+.holo-card__avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 26px rgba(100, 243, 200, 0.45), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.holo-card__label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.holo-card__name {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.holo-card__role { color: #cdd8f5; font-size: 0.84rem; margin-top: 0.15rem; }
+
+.holo-card__links {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.42rem;
+}
+
+.holo-card__links a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(8, 14, 34, 0.55);
+  border: 1px solid rgba(150, 175, 255, 0.16);
+  color: #e7edff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.holo-card__links a:hover {
+  border-color: rgba(100, 243, 200, 0.6);
+  background: rgba(14, 26, 58, 0.85);
+  transform: translateX(4px);
+}
+
+.holo-card__links .icon { color: var(--teal); font-size: 1rem; width: 18px; }
+
+.holo-card__resume {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #061024;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  box-shadow: 0 10px 26px rgba(100, 200, 255, 0.35);
+  transition: filter 0.2s ease;
+}
+
+.holo-card__resume:hover { filter: brightness(1.1); }
+
+/* ---------------- resume wall: shared card styles ---------------- */
+
+.stage-wrap { display: none; }
+
+.wsec__head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.6rem; }
+
+.wsec__num {
+  font-family: var(--font-display);
+  color: var(--teal);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+}
+
+.wsec__head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  letter-spacing: 0.01em;
+  background: linear-gradient(120deg, #ffffff 40%, var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wcard {
+  width: min(430px, 100%);
+  background: linear-gradient(168deg, rgba(24, 34, 70, 0.92) 0%, rgba(10, 16, 36, 0.94) 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.15rem 1.25rem;
+  color: var(--text);
+  box-shadow: 0 26px 60px rgba(2, 6, 18, 0.55);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.wcard:hover {
+  border-color: rgba(100, 243, 200, 0.45);
+  box-shadow: 0 26px 70px rgba(64, 180, 200, 0.25);
+}
+
+.wcard__meta {
+  color: var(--teal);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+}
+
+.wcard h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 0.5rem; }
+
+.wcard ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.05rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.wcard__desc { color: var(--muted); font-size: 0.88rem; margin: 0.4rem 0 0.7rem; }
+
+.wcard__proj-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+.wcard__proj-head h3 { margin: 0; }
+.wcard__proj-num { font-family: var(--font-display); color: rgba(150, 175, 255, 0.4); font-size: 0.85rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.32rem; margin-bottom: 0.8rem; }
+
+.chip {
+  font-size: 0.68rem;
+  color: var(--teal);
+  border: 1px solid rgba(100, 243, 200, 0.35);
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  background: rgba(100, 243, 200, 0.06);
+}
+
+.wcard__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.wcard__actions a {
   text-decoration: none;
   color: var(--text);
-  background: var(--surface);
+  font-size: 0.8rem;
   border: 1px solid var(--border);
-  border-radius: 0.8rem;
-  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  padding: 0.3rem 0.65rem;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
-.contact-links a i { margin-right: 0.45rem; color: var(--primary); }
 
-.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+.wcard__actions a:hover { border-color: var(--blue); background: rgba(103, 168, 255, 0.12); }
+.wcard__actions a.wcard__actions--live { color: var(--teal); border-color: rgba(100, 243, 200, 0.4); }
 
-@media (max-width: 1024px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wpanel {
+  width: min(300px, 100%);
+  background: rgba(10, 16, 36, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 20px 50px rgba(2, 6, 18, 0.5);
+}
+
+.wpanel h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 0.6rem; color: var(--blue); }
+.wpanel__group {
+  margin: 0.55rem 0 0.35rem;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.wpanel .chips { margin-bottom: 0; }
+
+.wcard--end h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+
+.wend__links { display: grid; gap: 0.5rem; margin: 1rem 0; }
+
+.wend__links a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--text);
+  background: rgba(8, 14, 34, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.wend__links a:hover { border-color: rgba(100, 243, 200, 0.55); background: rgba(14, 26, 58, 0.8); }
+.wend__links .icon { color: var(--teal); }
+
+.wend__resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #061024;
+  padding: 0.62rem 1.1rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  box-shadow: 0 10px 26px rgba(100, 200, 255, 0.35);
+}
+
+.wend__resume:hover { filter: brightness(1.1); }
+
+/* ---------------- flat (fallback) layout ---------------- */
+
+.wall-content { width: min(1080px, 92vw); margin: 0 auto; padding: 3.5rem 0 1rem; }
+.wsec { margin-bottom: 4rem; }
+.wsec .wcard, .wsec .wpanel { margin-bottom: 1rem; }
+.wsec--end .wcard { max-width: 640px; margin-inline: auto; }
+
+.wprojects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
+.scroll-driver { height: 0; }
+
+.site-foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 2.5rem 1rem 3rem;
+}
+
+/* ---------------- 3D wall mode (body.wall-3d) ---------------- */
+
+.wall-3d .stage-wrap {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100vh; /* fallback for browsers without svh units */
+  height: 100svh;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.wall-3d .wall { position: absolute; inset: 0; }
+.wall-3d .wall-content { display: none; }
+
+/* CSS3DRenderer disables pointer events on its camera element — cards opt back in */
+.wall-3d .wcard,
+.wall-3d .wpanel,
+.wall-3d .wsec__head { pointer-events: auto; margin: 0; cursor: pointer; touch-action: manipulation; }
+
+.wall-3d .wcard { width: 390px; }
+.wall-3d .wcard--proj { width: 355px; }
+.wall-3d .wcard--cert { width: 335px; }
+.wall-3d .wcard--edu { width: 380px; }
+.wall-3d .wcard--end { width: 540px; }
+.wall-3d .wpanel { width: 300px; }
+.wall-3d .wsec__head { white-space: nowrap; }
+
+/* corridor floor + ceiling grids */
+.wgrid {
+  background-image:
+    linear-gradient(rgba(103, 168, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 168, 255, 0.16) 1px, transparent 1px);
+  background-size: 110px 110px;
+}
+
+.wgrid--floor { opacity: 0.7; }
+.wgrid--ceiling { opacity: 0.4; }
+.wgrid--wall { opacity: 0.5; }
+
+/* project paintings: framed artwork hanging on the hallway walls.
+   No transform hovers here — CSS3DObject owns the element transform. */
+.wall-3d .wcard--painting {
+  border-radius: 8px;
+  border-color: rgba(255, 213, 131, 0.3);
+  box-shadow:
+    inset 0 0 0 8px rgba(15, 22, 48, 0.95),
+    inset 0 0 0 9px rgba(255, 213, 131, 0.22),
+    0 34px 70px rgba(2, 6, 18, 0.72);
+}
+
+.wall-3d .wcard--painting:hover {
+  border-color: rgba(255, 213, 131, 0.6);
+  box-shadow:
+    inset 0 0 0 8px rgba(15, 22, 48, 0.95),
+    inset 0 0 0 9px rgba(255, 213, 131, 0.42),
+    0 34px 84px rgba(2, 6, 18, 0.8),
+    0 0 46px rgba(255, 213, 131, 0.18);
+}
+
+.wall-3d .wcard--painting .wcard__proj-num { color: rgba(255, 213, 131, 0.75); }
+
+/* live-project browser windows: real sites running inside the hallway walls.
+   Same markup is used by the flat fallback — only the 3D pointer rules below
+   are scoped to wall mode. */
+.browser {
+  margin: 0.85rem 0 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1022;
+  box-shadow: 0 18px 40px rgba(2, 6, 18, 0.5);
+}
+
+.browser__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.55rem;
+  background: linear-gradient(180deg, rgba(34, 46, 88, 0.95), rgba(16, 24, 48, 0.95));
+  border-bottom: 1px solid var(--border);
+}
+
+.browser__dots { display: inline-flex; gap: 5px; flex: none; }
+.browser__dots i { width: 9px; height: 9px; border-radius: 50%; }
+.browser__dots i:nth-child(1) { background: #ff5f57; }
+.browser__dots i:nth-child(2) { background: #febc2e; }
+.browser__dots i:nth-child(3) { background: #28c840; }
+
+.browser__url {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: rgba(7, 11, 24, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.16rem 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.browser__open {
+  flex: none;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.22rem 0.34rem;
+  border-radius: 7px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.browser__open:hover { color: var(--teal); background: rgba(100, 243, 200, 0.12); }
+
+.browser__viewport { position: relative; height: 300px; background: #0b1022; }
+
+.browser__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0b1022;
+}
+
+/* temporary stand-in image for the live-site iframes (see LIVE_PREVIEWS in
+   index.js): fills the viewport exactly like the frame it replaces. */
+.browser__placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.browser__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.4s ease;
+}
+
+.browser__loading.is-done { opacity: 0; pointer-events: none; }
+
+.browser__spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 168, 255, 0.22);
+  border-top-color: var(--blue);
+  animation: browser-spin 0.9s linear infinite;
+}
+
+@keyframes browser-spin { to { transform: rotate(360deg); } }
+
+.browser__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* display:flex above would override the hidden attribute */
+.browser__fallback[hidden] { display: none; }
+
+.browser__fallback a {
+  color: var(--teal);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.86rem;
+  border: 1px solid rgba(100, 243, 200, 0.4);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  transition: background-color 0.2s ease;
+}
+
+.browser__fallback a:hover { background: rgba(100, 243, 200, 0.12); }
+
+/* hover hint: shown only while the card is in focus — that's when clicking
+   the window opens the live site in a new tab. */
+.browser__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 1;
+  transform: translateX(-50%) translateY(4px);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(7, 11, 24, 0.88);
+  border: 1px solid rgba(100, 243, 200, 0.45);
+  color: var(--teal);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+body.wall-focused .browser__viewport:hover .browser__hint {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* In the 3D hallway the frames never take direct input — they are live
+   previews, so page scrolling keeps driving the camera dolly. Clicking the
+   window in focus mode (via the viewport handler in index.js) opens the
+   live site in a new tab instead. */
+.wall-3d .wcard--browser .browser__frame { pointer-events: none; }
+
+.wall-3d .browser__viewport { cursor: pointer; }
+
+.wall-3d .wcard--browser { width: 420px; }
+
+.wall-3d .wcard--browser:hover {
+  border-color: rgba(103, 168, 255, 0.55);
+  box-shadow: 0 34px 84px rgba(2, 6, 18, 0.8), 0 0 46px rgba(103, 168, 255, 0.18);
 }
 
 @media (max-width: 760px) {
-  .nav-toggle { display: inline-flex; }
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: calc(100% + 0.6rem);
-    left: 0;
-    right: 0;
-    background: rgba(11, 16, 32, 0.98);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    padding: 0.8rem;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .nav-links.open { display: flex; }
-  .hero { grid-template-columns: 1fr; }
-  .hero-avatar { width: 154px; height: 154px; }
-  .cols-2, .cols-3, .project-grid, .contact-wrap { grid-template-columns: 1fr; }
+  .browser__viewport { height: 240px; }
 }
+
+/* gallery focus mode: vignette that spotlights the focused painting */
+.gallery-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(115% 90% at 50% 50%, transparent 42%, rgba(3, 6, 16, 0.85) 100%);
+  transition: opacity 0.45s ease;
+}
+
+body.wall-focused .gallery-dim { opacity: 1; }
+
+/* back-to-hallway button (only rendered in 3D wall mode) */
+.gallery-close {
+  position: absolute;
+  top: 84px;
+  right: 26px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  color: #061024;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(2, 8, 24, 0.55);
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.2s ease;
+}
+
+body.wall-focused .gallery-close { opacity: 1; transform: none; pointer-events: auto; }
+.gallery-close:hover { filter: brightness(1.12); }
+.gallery-close:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.gallery-close .icon { font-size: 1rem; }
+
+/* flight HUD */
+.hud {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  z-index: 5;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(7, 11, 24, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hud__zone {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  white-space: nowrap;
+}
+
+.hud__track {
+  width: 140px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(150, 175, 255, 0.2);
+  overflow: hidden;
+}
+
+.hud__bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  border-radius: inherit;
+}
+
+.hud__hint {
+  font-size: 0.64rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* right-side section index rail */
+.wall-index {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.wall-index__count {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-right: 20px;
+}
+
+.wall-index__count b { color: var(--teal); font-weight: 600; }
+
+.wall-index__body { display: flex; align-items: stretch; gap: 0.75rem; }
+
+.wall-index__rail {
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(150, 175, 255, 0.18);
+  overflow: hidden;
+}
+
+.wall-index__fill {
+  width: 100%;
+  height: 0;
+  background: linear-gradient(180deg, var(--teal), var(--blue));
+  border-radius: inherit;
+}
+
+.wall-index__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+
+.wall-index__btn {
+  display: flex;
+  flex-direction: row-reverse; /* dot hugs the rail, label slides out to the left */
+  align-items: center;
+  gap: 0.55rem;
+  background: none;
+  border: none;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.wall-index__label {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+}
+
+.wall-index__btn:hover .wall-index__label,
+.wall-index__btn.active .wall-index__label {
+  opacity: 1;
+  transform: none;
+}
+
+.wall-index__btn.active .wall-index__label { color: var(--text); }
+
+.wall-index__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(150, 175, 255, 0.5);
+  background: rgba(10, 16, 36, 0.8);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wall-index__btn:hover .wall-index__dot { border-color: var(--teal); }
+
+.wall-index__btn.active .wall-index__dot {
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 0 10px rgba(100, 243, 200, 0.8);
+}
+
+@media (max-width: 900px) {
+  .wall-index { display: none; }
+}
+
+/* ---------------- small-screen notice ----------------
+   Revealed by index.js once per session when the page loads on a phone;
+   explains why live project previews are paused on small screens. */
+.mobile-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(520px, calc(100vw - 24px));
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(7, 11, 24, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(2, 8, 24, 0.6);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* display:flex above would override the hidden attribute */
+.mobile-note[hidden] { display: none; }
+
+.mobile-note > .icon { color: var(--teal); font-size: 1.25rem; flex: none; }
+.mobile-note p { margin: 0; }
+
+.mobile-note__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-note__close:hover { color: var(--text); border-color: rgba(100, 243, 200, 0.55); }
+.mobile-note__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* ---------------- responsive + reduced motion ---------------- */
+
+@media (max-width: 1024px) {
+  .wprojects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 5.5rem;
+    gap: 2.2rem;
+  }
+
+  .scroll-cue { display: none; }
+
+  /* minmax(0,1fr) — a bare 1fr track sizes to the cards' min-content width and
+     blows out the container on very narrow phones (grid blowout). */
+  .wprojects { grid-template-columns: minmax(0, 1fr); }
+
+  .nav { gap: 0.7rem; width: max-content; max-width: 94vw; }
+
+  /* Icon-only links on phones: hide the labels visually but keep them for
+     screen readers — display:none would strip the accessible names too. */
+  .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px; /* comfortable touch target */
+    min-height: 44px;
+  }
+  .nav__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .nav__link .icon { margin: 0; font-size: 1.05rem; }
+
+  /* focused-painting exit button: clear of the notch on phones */
+  .gallery-close { top: 76px; right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Very narrow phones: shrink the pill so brand + icons + résumé CTA all
+   stay inside it (the nav is fixed, so overflow there never scrolls the page,
+   but it should not stick out of the pill either). */
+@media (max-width: 400px) {
+  .nav { gap: 0.45rem; padding-left: 0.8rem; }
+  .nav__brand { font-size: 0.8rem; }
+  .nav__cta { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+}
+
+@media (max-width: 355px) {
+  .nav__brand { display: none; } /* the hero h1 carries the name anyway */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .holo-aura,
+  .holo-card__scan,
+  .scroll-cue svg { animation: none; }
+}
+
+
+

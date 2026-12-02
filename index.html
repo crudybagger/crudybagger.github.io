@@ -2,183 +2,256 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sarang Nagpal | Portfolio</title>
-  <meta name="description" content="Portfolio of Sarang Nagpal - Data Engineer and Software Engineer.">
+  <meta name="description" content="Portfolio of Sarang Nagpal — Data Engineer and Software Engineer. Explore a holographic contact card and fly through a 3D resume wall of experience, projects and education.">
   <link rel="icon" href="assets/person-fill.svg">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="assets/fonts/ionicons.min.css">
   <link rel="stylesheet" href="index.css">
 </head>
-<body>
-  <nav class="nav container">
-    <a class="brand" href="#top">Sarang Nagpal</a>
-    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">☰</button>
-    <div class="nav-links" id="nav-links">
-      <a href="#about" class="nav-link">About</a>
-      <a href="#experience" class="nav-link">Experience</a>
-      <a href="#skills" class="nav-link">Skills</a>
-      <a href="#certifications" class="nav-link">Certifications</a>
-      <a href="#projects" class="nav-link">Projects</a>
-      <a href="#contact" class="nav-link">Contact</a>
-      <a href="assets/Resume.pdf" class="btn btn-primary" target="_blank" rel="noopener">Resume</a>
+<body id="top">
+
+  <nav class="nav">
+    <a class="nav__brand" href="#top">Sarang Nagpal</a>
+    <div class="nav__links">
+      <a class="nav__link" href="https://github.com/crudybagger" target="_blank" rel="noopener"><i class="icon ion-social-github"></i><span>GitHub</span></a>
+      <a class="nav__link" href="https://www.linkedin.com/in/sarangnagpal01" target="_blank" rel="noopener"><i class="icon ion-social-linkedin"></i><span>LinkedIn</span></a>
+      <a class="nav__cta" href="assets/Resume.pdf" target="_blank" rel="noopener"><i class="icon ion-ios-paper"></i>Résumé</a>
     </div>
   </nav>
 
-  <header class="site-header" id="top">
-    <section class="hero container" id="about">
-      <img src="assets/img/avatars/sarang.jpg" alt="Portrait of Sarang Nagpal" class="hero-avatar">
-      <div>
-        <p class="eyebrow">Data Engineer · Software Engineer · AI Systems</p>
-        <h1>Building resilient high-scale systems and modern developer tooling.</h1>
-        <p class="hero-copy">Results-oriented engineer and Master’s student experienced in high-throughput data systems, cloud-native services, distributed architectures, and AI infrastructure serving billion-scale workloads.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#projects">Explore Projects</a>
-          <a class="btn btn-secondary" href="assets/Resume.pdf" target="_blank" rel="noopener">Download Resume</a>
+  <!-- One-time notice for phones: explains the paused live previews (index.js) -->
+  <div class="mobile-note" id="mobile-note" role="note" aria-label="Small screen notice" hidden>
+    <i class="icon ion-android-phone-portrait" aria-hidden="true"></i>
+    <p>Small screen detected — live project previews are paused to keep the 3D gallery smooth. Scroll to walk the hallway and tap any piece to see it up close.</p>
+    <button class="mobile-note__close" id="mobile-note-close" type="button" aria-label="Dismiss notice">
+      <i class="icon ion-close" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <header class="hero">
+    <div class="hero__copy">
+      <p class="eyebrow">Data Engineer · Software Engineer · AI Systems</p>
+      <h1>Systems that survive planet-scale&nbsp;traffic.</h1>
+      <p class="hero__sub">I’m Sarang — an engineer who has hardened payment rails at Amazon and stress-tested AI platforms at Visa. Currently pursuing an M.Sc. in Computer Engineering at RWTH Aachen.</p>
+      <ul class="hero__facts">
+        <li><i class="icon ion-ios-location"></i>Aachen, Germany</li>
+        <li><i class="icon ion-university"></i>M.Sc. Computer Engineering · RWTH Aachen</li>
+        <li><i class="icon ion-ios-chatboxes"></i>English (C2) · German (A2)</li>
+      </ul>
+    </div>
+
+    <div class="holo-scene" id="holo-scene">
+      <div class="holo-aura" aria-hidden="true"></div>
+      <article class="holo-card" id="holo-card" aria-label="Holographic contact card">
+        <div class="holo-card__face" aria-hidden="true">
+          <div class="holo-card__foil"></div>
+          <div class="holo-card__shine"></div>
+          <div class="holo-card__glare"></div>
+          <div class="holo-card__scan"></div>
         </div>
-        <ul class="quick-facts">
-          <li><strong>Location:</strong> Aachen, Germany</li>
-          <li><strong>Current:</strong> M.Sc. Computer Engineering @ RWTH Aachen</li>
-          <li><strong>Languages:</strong> English (C2), German (A2)</li>
-        </ul>
-      </div>
-    </section>
+        <div class="holo-card__inner">
+          <div class="holo-card__head">
+            <img class="holo-card__avatar" src="assets/img/avatars/sarang.jpg" alt="Portrait of Sarang Nagpal" width="96" height="96">
+            <div>
+              <p class="holo-card__label">Holo-ID · EST. 2026</p>
+              <h2 class="holo-card__name">Sarang Nagpal</h2>
+              <p class="holo-card__role">Data &amp; Software Engineer</p>
+            </div>
+          </div>
+          <ul class="holo-card__links">
+            <li><a href="mailto:sarangnagpal0@gmail.com"><i class="icon ion-at"></i><span>sarangnagpal0@gmail.com</span></a></li>
+            <li><a href="tel:+491755014497"><i class="icon ion-ios-telephone"></i><span>+49 175 5014497</span></a></li>
+            <li><a href="https://github.com/crudybagger" target="_blank" rel="noopener"><i class="icon ion-social-github"></i><span>github.com/crudybagger</span></a></li>
+            <li><a href="https://www.linkedin.com/in/sarangnagpal01" target="_blank" rel="noopener"><i class="icon ion-social-linkedin"></i><span>in/sarangnagpal01</span></a></li>
+            <li><a href="https://www.google.com/maps?q=Aachen,Germany" target="_blank" rel="noopener"><i class="icon ion-ios-location"></i><span>Aachen, Germany</span></a></li>
+          </ul>
+          <a class="holo-card__resume" href="assets/Resume.pdf" target="_blank" rel="noopener"><i class="icon ion-ios-paper"></i>Download Résumé</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span>Scroll into the timeline</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
   </header>
 
-  <main>
-    <section class="section container reveal" id="experience">
-      <div class="section-heading">
-        <p class="eyebrow">Career</p>
-        <h2>Work Experience</h2>
-      </div>
-      <div class="timeline">
-        <article class="timeline-item">
-          <div class="timeline-meta">Apr 2025 – Aug 2026 · Bangalore, India</div>
-          <h3>Data Engineer · Visa Inc.</h3>
-          <ul>
-            <li>Engineered token bucket rate limiting in a distributed Go load generator deployed on Kubernetes to drive stress tests beyond 100K TPS.</li>
-            <li>Established chaos engineering practices for AI inference services with targeted fault injection and resilience validation.</li>
-            <li>Automated chaos test execution and reporting with Jenkins cron workflows and observability dashboards in Prometheus/Grafana.</li>
-            <li>Improved platform availability toward 99.9999% targets with multi-AZ stack distribution and reliability hardening.</li>
-          </ul>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-meta">Jan 2024 – Feb 2025 · Bangalore, India</div>
-          <h3>Software Development Engineer · Amazon</h3>
-          <ul>
-            <li>Improved UPI onboarding success by 5% across 20M+ customers by streamlining registration journeys.</li>
-            <li>Built secure multi-provider UPI customer registration to remove onboarding single points of failure.</li>
-            <li>Designed REST APIs in Java with AWS Lambda, DynamoDB, SQS, and SNS.</li>
-            <li>Modernized legacy JSP interfaces to React + Redux, improving issuance metrics and reducing latency.</li>
-          </ul>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-meta">May 2022 – Jul 2022 · Bangalore, India</div>
-          <h3>Software Development Engineer Intern · Amazon</h3>
-          <ul>
-            <li>Built Spring Boot backend services to load test a core UPI system under high concurrency.</li>
-            <li>Scaled EC2-backed stress test infrastructure and reached a 100% resilience score target.</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section class="section container reveal" id="skills">
-      <div class="section-heading">
-        <p class="eyebrow">Capabilities</p>
-        <h2>Skills</h2>
-      </div>
-      <div class="grid cols-2">
-        <article class="card">
-          <h3>Programming</h3>
-          <p>Go (Golang), Python, C++, Java, JavaScript, TypeScript, SQL</p>
-        </article>
-        <article class="card">
-          <h3>AI & Data Analytics</h3>
-          <p>GenAI, LLMs, TensorFlow, Keras, Pandas, Prompt Engineering, Data Aggregation</p>
-        </article>
-        <article class="card">
-          <h3>Cloud & DevOps</h3>
-          <p>AWS, Kubernetes, Docker, Kafka, RabbitMQ, Jenkins, ChaosMesh</p>
-        </article>
-        <article class="card">
-          <h3>System Design</h3>
-          <p>Microservices, Serverless Architecture, Event-Driven Messaging, Distributed Systems</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section container reveal" id="certifications">
-      <div class="section-heading">
-        <p class="eyebrow">Credentials</p>
-        <h2>Certifications</h2>
-      </div>
-      <div class="grid cols-3">
-        <article class="card certification">
-          <h3>CKAD</h3>
-          <p class="muted">The Linux Foundation · Aug 2026</p>
-          <p>Certified Kubernetes Application Developer with cloud-native application deployment expertise.</p>
-        </article>
-        <article class="card certification">
-          <h3>Machine Learning Certification</h3>
-          <p class="muted">Stanford University (Coursera) · Dec 2022</p>
-          <p>Strong supervised and unsupervised learning foundations.</p>
-        </article>
-        <article class="card certification">
-          <h3>Deep Learning Specialization</h3>
-          <p class="muted">Andrew Ng (Coursera) · Sep 2020</p>
-          <p>CNNs, sequence models, hyperparameter tuning, and deep learning optimization.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section container reveal" id="projects">
-      <div class="section-heading split">
-        <div>
-          <p class="eyebrow">Portfolio</p>
-          <h2>Projects from GitHub</h2>
-        </div>
-        <div id="project-filters" class="filter-row" aria-label="Project Filters"></div>
-      </div>
-      <div class="project-grid" id="project-grid"></div>
-    </section>
-
-    <section class="section container reveal" id="education">
-      <div class="section-heading">
-        <p class="eyebrow">Academics</p>
-        <h2>Education</h2>
-      </div>
-      <div class="grid cols-2">
-        <article class="card">
-          <h3>RWTH Aachen University</h3>
-          <p class="muted">M.Sc. Computer Engineering · May 2026 – Present</p>
-        </article>
-        <article class="card">
-          <h3>National Institute of Technology, Warangal</h3>
-          <p class="muted">B.Tech. Electronics & Communication Engineering · May 2019 – Jun 2023</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="section" id="contact">
-    <div class="container contact-wrap">
-      <div>
-        <p class="eyebrow">Let’s Connect</p>
-        <h2>Contact</h2>
-        <p class="muted">Open to software engineering, data engineering, and AI platform opportunities.</p>
-      </div>
-      <div class="contact-links">
-        <a href="mailto:sarangnagpal0@gmail.com"><i class="icon ion-at"></i> sarangnagpal0@gmail.com</a>
-        <a href="tel:+491755014497"><i class="icon ion-ios-telephone"></i> +49 175 5014497</a>
-        <a href="https://github.com/crudybagger" target="_blank" rel="noopener"><i class="icon ion-social-github"></i> github.com/crudybagger</a>
-        <a href="https://www.linkedin.com/in/sarangnagpal01" target="_blank" rel="noopener"><i class="icon ion-social-linkedin"></i> linkedin.com/in/sarangnagpal01</a>
-      </div>
+  <div class="stage-wrap" id="stage-wrap">
+    <div class="wall" id="wall"></div>
+    <div class="gallery-dim" aria-hidden="true"></div>
+    <button class="gallery-close" id="gallery-close" type="button" aria-label="Back to hallway">
+      <i class="icon ion-close"></i><span>Back to hallway</span>
+    </button>
+    <!-- force hide the below hud -->
+    <div class="hud" aria-hidden="true" style="display: none">
+      <span class="hud__zone" id="hud-zone">Experience</span>
+      <div class="hud__track"><div class="hud__bar" id="hud-bar"></div></div>
+      <!-- <span class="hud__hint">scroll to fly</span> -->
     </div>
-  </footer>
 
-  <script src="index.js"></script>
+    <nav class="wall-index" id="wall-index" aria-label="Timeline sections">
+      <span class="wall-index__count"><b id="wall-index-current">01</b>/04</span>
+      <div class="wall-index__body">
+        <div class="wall-index__rail" aria-hidden="true"><div class="wall-index__fill" id="wall-index-fill"></div></div>
+        <ul class="wall-index__list">
+          <li><button type="button" class="wall-index__btn" data-section="experience"><span class="wall-index__label">Experience</span><span class="wall-index__dot" aria-hidden="true"></span></button></li>
+          <li><button type="button" class="wall-index__btn" data-section="education"><span class="wall-index__label">Education and Certifications</span><span class="wall-index__dot" aria-hidden="true"></span></button></li>
+          <li><button type="button" class="wall-index__btn" data-section="projects"><span class="wall-index__label">Projects</span><span class="wall-index__dot" aria-hidden="true"></span></button></li>
+          <li><button type="button" class="wall-index__btn" data-section="contact"><span class="wall-index__label">Contact</span><span class="wall-index__dot" aria-hidden="true"></span></button></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="wall-content" id="wall-content">
+
+    <section class="wsec" id="experience" aria-label="Work experience">
+      <header class="wsec__head" data-wx="0" data-wy="230" data-wz="-1000"><span class="wsec__num">01</span><h2>Experience</h2></header>
+
+      <article class="wcard wcard--exp" data-wx="-300" data-wz="-1080" data-wry="14">
+        <p class="wcard__meta">Apr 2025 – Aug 2026 · Bangalore, India</p>
+        <h3>Data Engineer · Visa Inc.</h3>
+        <ul>
+          <li>Engineered token bucket rate limiting in a distributed Go load generator deployed on Kubernetes to drive stress tests beyond 100K TPS.</li>
+          <li>Established chaos engineering practices for AI inference services with targeted fault injection and resilience validation.</li>
+          <li>Automated chaos test execution and reporting with Jenkins cron workflows and observability dashboards in Prometheus/Grafana.</li>
+          <li>Improved platform availability toward 99.9999% targets with multi-AZ stack distribution and reliability hardening.</li>
+        </ul>
+      </article>
+
+      <article class="wcard wcard--exp" data-wx="300" data-wz="-1380" data-wry="-14">
+        <p class="wcard__meta">Jan 2024 – Feb 2025 · Bangalore, India</p>
+        <h3>Software Development Engineer · Amazon</h3>
+        <ul>
+          <li>Improved UPI onboarding success by 5% across 20M+ customers by streamlining registration journeys.</li>
+          <li>Built secure multi-provider UPI customer registration to remove onboarding single points of failure.</li>
+          <li>Designed REST APIs in Java with AWS Lambda, DynamoDB, SQS, and SNS.</li>
+          <li>Modernized legacy JSP interfaces to React + Redux, improving issuance metrics and reducing latency.</li>
+        </ul>
+      </article>
+
+      <article class="wcard wcard--exp" data-wx="-150" data-wz="-1650" data-wry="14">
+        <p class="wcard__meta">May 2022 – Jul 2022 · Bangalore, India</p>
+        <h3>Software Development Engineer Intern · Amazon</h3>
+        <ul>
+          <li>Built Spring Boot backend services to load test a core UPI system under high concurrency.</li>
+          <li>Scaled EC2-backed stress test infrastructure and reached a 100% resilience score target.</li>
+        </ul>
+      </article>
+<!-- 
+      <aside class="wpanel" data-wx="-660" data-wz="-2480" data-wry="40" aria-label="Skills: programming and system design">
+        <h3>Core Stack</h3>
+        <p class="wpanel__group">Programming</p>
+        <div class="chips">
+          <span class="chip">Go</span><span class="chip">Python</span><span class="chip">C++</span><span class="chip">Java</span><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">SQL</span>
+        </div>
+        <p class="wpanel__group">System Design</p>
+        <div class="chips">
+          <span class="chip">Microservices</span><span class="chip">Serverless</span><span class="chip">Event-Driven Messaging</span><span class="chip">Distributed Systems</span>
+        </div>
+      </aside> -->
+    </section>
+
+    <section class="wsec" id="education" aria-label="Education and certifications">
+      <header class="wsec__head" data-wx="0" data-wy="130" data-wz="-2600"><h2>Education &amp; Certifications</h2></header>
+
+      <article class="wcard wcard--edu" data-wx="-210" data-wz="-2780" data-wry="12">
+        <p class="wcard__meta">May 2019 – Jun 2023</p>
+        <h3>National Institute of Technology, Warangal</h3>
+        <p class="wcard__desc">B.Tech. Electronics &amp; Communication Engineering</p>
+      </article>
+
+      <article class="wcard wcard--edu" data-wx="210" data-wz="-2700" data-wry="-12">
+        <p class="wcard__meta">May 2026 – Present</p>
+        <h3>RWTH Aachen University</h3>
+        <p class="wcard__desc">M.Sc. Computer Engineering</p>
+      </article>
+<!-- 
+      <aside class="wpanel" data-wx="660" data-wz="-6100" data-wry="-40" aria-label="Skills: AI and data analytics">
+        <h3>AI &amp; Data</h3>
+        <p class="wpanel__group">Toolkits</p>
+        <div class="chips">
+          <span class="chip">GenAI</span><span class="chip">LLMs</span><span class="chip">TensorFlow</span><span class="chip">Keras</span><span class="chip">Pandas</span>
+        </div>
+        <p class="wpanel__group">Practice</p>
+        <div class="chips">
+          <span class="chip">Prompt Engineering</span><span class="chip">Data Aggregation</span>
+        </div>
+      </aside> -->
+
+
+
+
+      <article class="wcard wcard--cert" data-wx="-350" data-wz="-2800" data-wry="12" data-wy="-250">
+        <p class="wcard__meta">Stanford University (Coursera) · Dec 2022</p>
+        <h3>Machine Learning</h3>
+        <p class="wcard__desc">Strong supervised and unsupervised learning foundations.</p>
+      </article>
+
+      <article class="wcard wcard--cert" data-wx="0" data-wz="-2800" data-wry="0" data-wy="-250">
+        <p class="wcard__meta">The Linux Foundation · Aug 2026</p>
+        <h3>CKAD</h3>
+        <p class="wcard__desc">Certified Kubernetes Application Developer with cloud-native application deployment expertise.</p>
+      </article>
+
+      <article class="wcard wcard--cert" data-wx="350" data-wz="-2800" data-wry="-12" data-wy="-250">
+        <p class="wcard__meta">Andrew Ng (Coursera) · Sep 2020</p>
+        <h3>Deep Learning Specialization</h3>
+        <p class="wcard__desc">CNNs, sequence models, hyperparameter tuning, and deep learning optimization.</p>
+      </article>
+    </section>
+
+    <section class="wsec" id="projects" aria-label="Projects">
+      <header class="wsec__head" data-wx="0" data-wy="350" data-wz="-4450"><h2>Projects</h2></header>
+      <div class="wprojects" id="projects-wall"></div>
+
+      <aside class="wpanel" data-wx="-430" data-wy="0" data-wz="-6810" data-wry="90" aria-label="Skills: cloud and DevOps">
+        <h3>Cloud &amp; DevOps</h3>
+        <p class="wpanel__group">Platforms</p>
+        <div class="chips">
+          <span class="chip">AWS</span><span class="chip">Kubernetes</span><span class="chip">Docker</span><span class="chip">Jenkins</span><span class="chip">ChaosMesh</span>
+        </div>
+        <p class="wpanel__group">Messaging</p>
+        <div class="chips">
+          <span class="chip">Kafka</span><span class="chip">RabbitMQ</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="wsec wsec--end" id="contact" aria-label="Contact">
+      <article class="wcard wcard--end" data-wx="0" data-wz="-7710">
+        <p class="eyebrow">04 · Let’s connect</p>
+        <h2>Open to software, data &amp; AI platform roles.</h2>
+        <p class="wcard__desc">The timeline ends here — the conversation doesn’t have to. Reach out any time.</p>
+        <div class="wend__links">
+          <a href="mailto:sarangnagpal0@gmail.com"><i class="icon ion-at"></i>sarangnagpal0@gmail.com</a>
+          <a href="tel:+491755014497"><i class="icon ion-ios-telephone"></i>+49 175 5014497</a>
+          <a href="https://github.com/crudybagger" target="_blank" rel="noopener"><i class="icon ion-social-github"></i>github.com/crudybagger</a>
+          <a href="https://www.linkedin.com/in/sarangnagpal01" target="_blank" rel="noopener"><i class="icon ion-social-linkedin"></i>linkedin.com/in/sarangnagpal01</a>
+        </div>
+        <a class="wend__resume" href="assets/Resume.pdf" target="_blank" rel="noopener"><i class="icon ion-ios-paper"></i>Download Résumé</a>
+      </article>
+    </section>
+  </div>
+
+  <div class="scroll-driver" id="scroll-driver" aria-hidden="true"></div>
+  <footer class="site-foot">© 2026 Sarang Nagpal · built with three.js CSS3D</footer>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="index.js"></script>
+
+
+
+
 </body>
 </html>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" role="img" aria-label="Placeholder preview for Pulse Telemetry: Replay-safe industrial telemetry in Python and SQLite, with an interactive event-time explorer.">
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64f3c8"/>
+      <stop offset="1" stop-color="#67a8ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#67a8ff" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#0b1022" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05070f" stop-opacity="0.6"/>
+    </radialGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(103,168,255,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="420" height="300" fill="#0b1022"/>
+  <rect width="420" height="300" fill="url(#grid)"/>
+  <rect width="420" height="300" fill="url(#glow)"/>
+
+  <!-- ghost project number watermark -->
+  <text x="210" y="150" text-anchor="middle" dominant-baseline="middle"
+        font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="190" font-weight="700"
+        fill="rgba(103,168,255,0.07)">14</text>
+
+  <!-- project motif -->
+  <g transform="translate(210 58)">
+  <g stroke="url(#accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M-6 -12 L-16 0 L-6 12"/><path d="M6 -12 L16 0 L6 12"/><path d="M2 -14 L-2 14"/>
+  </g>
+  </g>
+
+  <!-- project name -->
+  <text x="210" y="110" text-anchor="middle"
+        font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="21" font-weight="700"
+        fill="#eef3ff">Pulse Telemetry</text>
+  <rect x="185" y="120" width="50" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- description -->
+  <text x="210" y="147" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="13" fill="#a7b4d6">Replay-safe industrial telemetry in Python and</text>
+  <text x="210" y="166" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="13" fill="#a7b4d6">SQLite, with an interactive event-time</text>
+  <text x="210" y="185" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="13" fill="#a7b4d6">explorer.</text>
+
+  <!-- tags -->
+
+    <rect x="76.0" y="192" width="62" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="107.0" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">Python</text>
+    <rect x="146.0" y="192" width="62" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="177.0" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">SQLite</text>
+    <rect x="216.0" y="192" width="128" height="24" rx="12" fill="rgba(103,168,255,0.08)" stroke="rgba(100,243,200,0.35)" stroke-width="1"/>
+    <text x="280.0" y="208.0" text-anchor="middle" font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="0.4" fill="#a7b4d6">Data Engineering</text>
+
+  <!-- status label -->
+  <text x="210" y="262" text-anchor="middle"
+        font-family="'Inter',system-ui,sans-serif" font-size="11" letter-spacing="3"
+        fill="#64f3c8">LIVE PREVIEW PAUSED</text>
+</svg>

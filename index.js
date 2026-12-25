@@ -89,6 +89,20 @@ const projects = [
     description: "Distributed Coordination Function implementation for CSMA/CA simulations.",
     repo: "https://github.com/crudybagger/DCF",
     tags: ["C++", "Systems", "Networking"]
+  },
+  {
+    name: "Gate Lab",
+    description: "Go inference gateway with two random forest replicas, Prometheus metrics and an interactive failure experiment.",
+    repo: "https://github.com/crudybagger/gate-lab",
+    demo: "https://crudybagger.github.io/gate-lab/",
+    tags: ["Go", "MLOps", "Prometheus"]
+  },
+  {
+    name: "Pulse Telemetry",
+    description: "Replay-safe industrial telemetry in Python and SQLite, with an interactive event-time explorer.",
+    repo: "https://github.com/crudybagger/pulse-telemetry",
+    demo: "https://crudybagger.github.io/pulse-telemetry/",
+    tags: ["Python", "SQLite", "Data Engineering"]
   }
 ];
 
